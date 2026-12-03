@@ -1,10 +1,9 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using Cafebee.Tests.Support;
 
-namespace Cafebee.Tests;
+namespace Cafebee.Tests.Api;
 
-public class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests(CafebeeApiFactory factory) : IClassFixture<CafebeeApiFactory>
 {
     [Fact]
     public async Task Health_ReturnsOk()
