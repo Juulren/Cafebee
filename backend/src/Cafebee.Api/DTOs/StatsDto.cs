@@ -2,6 +2,8 @@ namespace Cafebee.Api.DTOs;
 
 public record TopItemDto(string Name, int Quantity);
 
+public record LowStockItemDto(int Id, string Name, int Stock);
+
 public record StatsDto(
     int OrdersToday,
     decimal RevenueToday,
@@ -13,4 +15,5 @@ public record StatsDto(
     int MenuItems,
     int SoldOutItems,
     double AverageRating,
-    IReadOnlyList<TopItemDto> TopItems);
+    IReadOnlyList<TopItemDto> TopItems,
+    IReadOnlyList<LowStockItemDto> LowStock);

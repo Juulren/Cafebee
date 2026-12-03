@@ -28,11 +28,11 @@ public sealed class TestDatabase : IDisposable
         return category;
     }
 
-    public async Task<MenuItem> AddMenuItemAsync(Category category, string name, decimal price, bool available = true)
+    public async Task<MenuItem> AddMenuItemAsync(Category category, string name, decimal price, bool available = true, int stock = 50)
     {
         var item = new MenuItem
         {
-            Name = name, Price = price, CategoryId = category.Id, IsAvailable = available,
+            Name = name, Price = price, CategoryId = category.Id, IsAvailable = available, Stock = available ? stock : 0,
             ImageUrl = "https://example.com/photo.jpg"
         };
         Context.MenuItems.Add(item);

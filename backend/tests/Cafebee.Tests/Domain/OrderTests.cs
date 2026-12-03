@@ -7,7 +7,7 @@ namespace Cafebee.Tests.Domain;
 public class OrderTests
 {
     private static MenuItem Item(int id, decimal price, bool available = true) =>
-        new() { Id = id, Name = $"Item {id}", Price = price, IsAvailable = available };
+        new() { Id = id, Name = $"Item {id}", Price = price, IsAvailable = available, Stock = 100 };
 
     [Fact]
     public void AddItem_ComputesTotalFromUnitPricesAndQuantities()
@@ -42,6 +42,17 @@ public class OrderTests
 
         var error = Assert.Throws<BusinessRuleException>(() => order.AddItem(Item(1, 3m, available: false), 1));
         Assert.Contains("sold out", error.Message);
+    }
+
+    [Fact]
+    public void AddItem_MoreThanStock_IsRejected()
+    {
+        var cake = new MenuItem { Id = 1, Name = "Honey Cake", Price = 6.8m, IsAvailable = true, Stock = 2 };
+        var order = new Order();
+        order.AddItem(cake, 2);
+
+        var error = Assert.Throws<BusinessRuleException>(() => order.AddItem(cake, 1));
+        Assert.Contains("Only 2", error.Message);
     }
 
     [Theory]

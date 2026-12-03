@@ -8,6 +8,9 @@ public class MenuItem : BaseEntity
     public string ImageUrl { get; set; } = string.Empty;
     public int? Calories { get; set; }
     public bool IsAvailable { get; set; } = true;
+
+    /// <summary>Units left today. When it reaches 0 the item is marked unavailable until staff restock it.</summary>
+    public int Stock { get; set; }
     public bool IsFeatured { get; set; }
     public bool IsVegan { get; set; }
 

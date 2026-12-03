@@ -8,7 +8,15 @@ using Cafebee.Api.Services.Interfaces;
 
 namespace Cafebee.Api.Services;
 
-public class OrderService(IOrderRepository orders, IMenuItemRepository menuItems) : IOrderService
+/// <summary>
+/// Orders and their effect on stock. Every stock change happens inside one transaction with the
+/// order itself, and is announced to connected browsers only after it's committed.
+/// </summary>
+public class OrderService(
+    IOrderRepository orders,
+    IMenuItemRepository menuItems,
+    IUnitOfWork unitOfWork,
+    IStockNotifier stockNotifier) : IOrderService
 {
     public async Task<IReadOnlyList<OrderDto>> GetAllAsync(OrderStatus? status, CancellationToken ct = default)
     {
@@ -30,10 +38,17 @@ public class OrderService(IOrderRepository orders, IMenuItemRepository menuItems
     {
         var order = new Order();
         order.ApplyCustomer(request);
-        await AddLinesAsync(order, request.Items, ct);
 
-        await orders.AddAsync(order, ct);
-        await orders.SaveChangesAsync(ct);
+        await unitOfWork.InTransactionAsync(async () =>
+        {
+            await AddLinesAsync(order, request.Items, ct);
+            await TakeStockAsync(order, ct);
+            await orders.AddAsync(order, ct);
+            await orders.SaveChangesAsync(ct);
+            return true;
+        }, ct);
+
+        await AnnounceStockAsync(order.Items.Select(i => i.MenuItemId), ct);
         return order.ToDto();
     }
 
@@ -43,19 +58,38 @@ public class OrderService(IOrderRepository orders, IMenuItemRepository menuItems
         if (!order.IsEditable)
             throw new BusinessRuleException($"Only pending orders can be edited. This order is {order.Status}.");
 
-        order.ApplyCustomer(request);
-        order.ClearItems();
-        await AddLinesAsync(order, request.Items, ct);
+        var touched = order.Items.Select(i => i.MenuItemId).ToList();
 
-        await orders.SaveChangesAsync(ct);
+        await unitOfWork.InTransactionAsync(async () =>
+        {
+            // Give back what the order had, then take what it has now.
+            await ReturnStockAsync(order, ct);
+            order.ApplyCustomer(request);
+            order.ClearItems();
+            await AddLinesAsync(order, request.Items, ct);
+            await TakeStockAsync(order, ct);
+            await orders.SaveChangesAsync(ct);
+            return true;
+        }, ct);
+
+        await AnnounceStockAsync(touched.Concat(order.Items.Select(i => i.MenuItemId)), ct);
         return order.ToDto();
     }
 
     public async Task<OrderDto> ChangeStatusAsync(int id, OrderStatus status, CancellationToken ct = default)
     {
         var order = await FindAsync(id, ct);
-        order.ChangeStatus(status);
-        await orders.SaveChangesAsync(ct);
+        var cancelling = status == OrderStatus.Cancelled && order.Status != OrderStatus.Cancelled;
+
+        await unitOfWork.InTransactionAsync(async () =>
+        {
+            order.ChangeStatus(status);
+            if (cancelling) await ReturnStockAsync(order, ct);
+            await orders.SaveChangesAsync(ct);
+            return true;
+        }, ct);
+
+        if (cancelling) await AnnounceStockAsync(order.Items.Select(i => i.MenuItemId), ct);
         return order.ToDto();
     }
 
@@ -83,4 +117,29 @@ public class OrderService(IOrderRepository orders, IMenuItemRepository menuItems
             order.AddItem(menuItem, line.Quantity);
         }
     }
+
+    /// <summary>
+    /// Takes stock atomically for every line. If another customer got the last units first,
+    /// throws, and the surrounding transaction undoes anything already taken.
+    /// </summary>
+    private async Task TakeStockAsync(Order order, CancellationToken ct)
+    {
+        foreach (var line in order.Items)
+        {
+            if (await menuItems.TryTakeStockAsync(line.MenuItemId, line.Quantity, ct)) continue;
+
+            var left = (await menuItems.GetStockLevelsAsync([line.MenuItemId], ct)).FirstOrDefault();
+            var available = left is { IsAvailable: true } ? left.Stock : 0;
+            throw new BusinessRuleException(Order.StockMessage(line.MenuItemName, available));
+        }
+    }
+
+    private async Task ReturnStockAsync(Order order, CancellationToken ct)
+    {
+        foreach (var line in order.Items)
+            await menuItems.ReturnStockAsync(line.MenuItemId, line.Quantity, ct);
+    }
+
+    private async Task AnnounceStockAsync(IEnumerable<int> menuItemIds, CancellationToken ct) =>
+        stockNotifier.Publish(await menuItems.GetStockLevelsAsync(menuItemIds, ct));
 }

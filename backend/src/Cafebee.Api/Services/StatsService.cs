@@ -30,6 +30,12 @@ public class StatsService(CafebeeDbContext db, ICafeClock clock) : IStatsService
             .ToListAsync(ct);
         var topItems = topRows.Select(t => new TopItemDto(t.Name, t.Quantity)).ToList();
 
+        var lowStock = await db.MenuItems.AsNoTracking()
+            .Where(m => m.Stock <= 5)
+            .OrderBy(m => m.Stock).ThenBy(m => m.Name)
+            .Select(m => new LowStockItemDto(m.Id, m.Name, m.Stock))
+            .ToListAsync(ct);
+
         var ratings = await db.Reviews.Where(r => r.IsApproved).Select(r => r.Rating).ToListAsync(ct);
 
         return new StatsDto(
@@ -43,6 +49,7 @@ public class StatsService(CafebeeDbContext db, ICafeClock clock) : IStatsService
             MenuItems: await db.MenuItems.CountAsync(ct),
             SoldOutItems: await db.MenuItems.CountAsync(m => !m.IsAvailable, ct),
             AverageRating: ratings.Count == 0 ? 0 : Math.Round(ratings.Average(), 1),
-            TopItems: topItems);
+            TopItems: topItems,
+            LowStock: lowStock);
     }
 }
