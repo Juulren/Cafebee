@@ -1,5 +1,378 @@
 # ☕ Cafebee
 
-Cafebee is a full-stack website for a neighbourhood café: an interactive menu, online ordering, table reservations, reviews and an admin dashboard.
+[![CI](https://github.com/Juulren/Cafebee/actions/workflows/ci.yml/badge.svg)](https://github.com/Juulren/Cafebee/actions/workflows/ci.yml)
 
-> Work in progress. Setup instructions will be added as the project is built.
+Cafebee is a full-stack website for a neighbourhood café. Customers browse an interactive menu, order ahead, track their order, book a table and leave reviews. Staff manage everything from an admin dashboard.
+
+- **Backend:** C# / ASP.NET Core 10 REST API, MVC + SOLID, Entity Framework Core, SQLite
+- **Frontend:** HTML, CSS and plain JavaScript (ES modules), Material-style design with pastel colours and animations
+- **Database:** SQLite file created and filled automatically on first run
+
+---
+
+## Contents
+
+1. [Features](#features)
+2. [Requirements](#requirements)
+3. [Run it](#run-it)
+4. [Project structure](#project-structure)
+5. [Architecture](#architecture)
+6. [Database](#database)
+7. [API reference](#api-reference)
+8. [Tests](#tests)
+9. [Configuration](#configuration)
+10. [How we work on GitHub](#how-we-work-on-github)
+11. [Credits](#credits)
+
+---
+
+## Features
+
+### For customers
+| Page | What you can do |
+|---|---|
+| **Home** (`index.html`) | See today's opening status, customer favourites, our story, reviews, opening hours, the live weather with a drink suggestion, and a map |
+| **Menu** (`menu.html`) | Filter by category, search, show vegan items only, open an item's details, add items to your order |
+| **Order** (on every page) | Review your order, change quantities, check out as take away or dine in, get a tracking code |
+| **Track order** (`track.html`) | Follow your order: Received → Preparing → Ready → Picked up (updates every 15 s) |
+| **Book a table** (`reservations.html`) | Pick a day, time and party size; get a booking code; look up or cancel a booking |
+| **Contact** (`contact.html`) | Send a message, leave a star review, read the FAQ |
+
+### For staff
+**Admin dashboard** (`admin.html`): today's stats and best sellers, an order board (start preparing → ready → picked up), bookings (confirm, cancel, edit), menu items and categories (create, edit, delete, mark sold out), review moderation, and the contact inbox.
+
+### APIs used
+- **Cafebee REST API** (this project): 7 resources with full CRUD
+- **[Open-Meteo](https://open-meteo.com)**: current weather, no API key needed
+- **[OpenStreetMap](https://www.openstreetmap.org)**: embedded map
+
+---
+
+## Requirements
+
+| Tool | Version | Check with |
+|---|---|---|
+| [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | **10.0** or newer | `dotnet --version` |
+| [Git](https://git-scm.com/downloads) | any recent version | `git --version` |
+| A modern browser | Chrome, Edge, Firefox or Safari | |
+
+You **don't** need to install a database server or Node.js. SQLite is included with the project's NuGet packages.
+
+---
+
+## Run it
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Juulren/Cafebee.git
+cd Cafebee
+```
+
+### 2. Start the app
+
+```bash
+dotnet run --project backend/src/Cafebee.Api
+```
+
+The first run downloads the NuGet packages, builds the project, creates the database (`backend/src/Cafebee.Api/cafebee.db`) and fills it with the menu and sample data. When you see `Now listening on: http://localhost:5080`, it's ready.
+
+> This command is the same on Windows (PowerShell or CMD), macOS and Linux.
+
+### 3. Open it
+
+| What | URL |
+|---|---|
+| Website | http://localhost:5080 |
+| Admin dashboard | http://localhost:5080/admin.html |
+| API reference (try every endpoint) | http://localhost:5080/docs |
+| OpenAPI document | http://localhost:5080/openapi/v1.json |
+
+**Admin key (development):** `cafebee-admin-2026`
+It's set in `backend/src/Cafebee.Api/appsettings.Development.json`. See [Configuration](#configuration) to change it.
+
+To stop the app, press `Ctrl + C` in the terminal.
+
+### Optional: run the frontend separately
+
+The API serves the website, so you don't need anything else. If you prefer to edit the frontend with **VS Code Live Server**, keep the API running and open `frontend/index.html` with Live Server (port 5500). The frontend detects it and calls the API on port 5080. CORS for ports 5500 is already allowed in development.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `dotnet` is not recognized | Install the .NET 10 SDK and open a new terminal |
+| `The framework 'Microsoft.NETCore.App', version '10.0.0' was not found` | You have an older SDK. Install .NET 10 |
+| `Address already in use` / port 5080 busy | Stop the other process, or run `dotnet run --project backend/src/Cafebee.Api --urls http://localhost:5090` |
+| The menu doesn't load | Make sure you opened `http://localhost:5080`, not the HTML file directly (`file://…`) |
+| You want fresh sample data | See [Reset the database](#reset-the-database) |
+
+---
+
+## Project structure
+
+```
+Cafebee/
+├── backend/
+│   ├── Cafebee.sln
+│   ├── dotnet-tools.json            # dotnet-ef as a local tool
+│   ├── src/Cafebee.Api/
+│   │   ├── Controllers/             # C of MVC: HTTP only, no business logic
+│   │   ├── Models/                  # M of MVC: entities with their own rules (Order, Reservation…)
+│   │   ├── DTOs/                    # V of MVC: what the API returns and accepts (JSON)
+│   │   ├── Services/                # Business logic, behind interfaces
+│   │   ├── Repositories/            # Data access, behind interfaces
+│   │   ├── Data/                    # DbContext, entity configurations, migrations, seed data
+│   │   ├── Mappings/                # Entity ↔ DTO conversion
+│   │   ├── Filters/                 # [AdminOnly] (X-Admin-Key header)
+│   │   ├── Middleware/              # Exceptions → Problem Details responses
+│   │   ├── Options/                 # Typed settings (opening hours, admin key)
+│   │   ├── Extensions/              # Dependency injection setup, database, static frontend
+│   │   └── Program.cs
+│   └── tests/Cafebee.Tests/         # xUnit: domain, services and API tests
+├── frontend/
+│   ├── index.html, menu.html, track.html, reservations.html, contact.html, admin.html
+│   ├── css/                         # tokens · base · components · layout · pages · admin
+│   └── js/
+│       ├── config.js                # Café details (address, hours, location), API address
+│       ├── core/                    # HTTP client, API modules, cart, formatting
+│       ├── ui/                      # Layout, cart, dialogs, snackbar, animations…
+│       ├── services/                # Open-Meteo weather
+│       ├── admin/                   # Admin API client, form builder, dashboard sections
+│       └── pages/                   # One script per page
+└── .github/                         # CI workflow, issue and PR templates
+```
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>HTML · CSS · JS"] -- "fetch (JSON)" --> Controllers
+    subgraph API["Cafebee.Api (ASP.NET Core)"]
+        Controllers --> Services
+        Services --> Repositories
+        Repositories --> DbContext["CafebeeDbContext<br/>(EF Core)"]
+    end
+    DbContext --> SQLite[("cafebee.db<br/>SQLite")]
+    Browser -- "weather" --> OpenMeteo["Open-Meteo API"]
+    Browser -- "map" --> OSM["OpenStreetMap"]
+```
+
+A request goes **Controller → Service → Repository → DbContext → SQLite**, and each layer only knows the interface of the next one.
+
+### MVC
+| Part | Where | Example |
+|---|---|---|
+| **Model** | `Models/` | `Order` calculates its own total and only lets the status move forward |
+| **View** | `DTOs/` (JSON) | `OrderTrackingDto` shows a customer their order without the phone number |
+| **Controller** | `Controllers/` | `OrdersController` maps HTTP to `IOrderService` and returns status codes |
+
+### SOLID
+| Principle | How Cafebee applies it |
+|---|---|
+| **S**ingle responsibility | Controllers only handle HTTP, services hold business logic, repositories only access data. `ReservationPolicy` only decides whether a booking is allowed. `GlobalExceptionHandler` only turns errors into responses. |
+| **O**pen/closed | `Repository<T>` is extended by `MenuItemRepository`, `OrderRepository`… without being changed. In the dashboard, a new section is a new view module; the shell doesn't change. |
+| **L**iskov substitution | Every entity inherits `BaseEntity` and works anywhere a `Repository<T>` is used. |
+| **I**nterface segregation | `IRepository<T>` is split into `IReadRepository<T>` and `IWriteRepository<T>`. |
+| **D**ependency inversion | Controllers depend on `I…Service`, services on `I…Repository`, `IReservationPolicy` and `TimeProvider`. The concrete classes are chosen in one place: `Extensions/ServiceCollectionExtensions.cs`. |
+
+### OOP
+- **Encapsulation:** `Order.Status` and `Order.Total` have private setters; they only change through `AddItem()` and `ChangeStatus()`.
+- **Inheritance:** all entities inherit `BaseEntity` (`Id`, `CreatedAt`, `UpdatedAt`); specific repositories inherit `Repository<T>`.
+- **Polymorphism:** services are used through interfaces; `GlobalExceptionHandler` picks the status code from the exception type.
+- **Abstraction:** `BaseEntity` is abstract; the frontend uses classes such as `HttpClient`, `Cart` and `ApiError`.
+
+### Business rules
+- Order prices always come from the menu, never from the browser.
+- Sold-out items can't be ordered. Dine-in orders need a table number.
+- Orders move Pending → Preparing → Ready → Completed (or Cancelled), never backwards; only pending orders can be edited.
+- Bookings: not in the past, between 08:00 and 19:00, up to 60 days ahead, 1–12 guests, at most 30 guests per hour.
+- Categories that still have items, and items that appear in past orders, can't be deleted.
+- New reviews are hidden until staff approve them.
+- Customers use random 8-character codes (e.g. `K7M2Q9TX`) to track orders and manage bookings, so public URLs never expose database ids.
+
+---
+
+## Database
+
+SQLite through **Entity Framework Core 10**. The database file is `backend/src/Cafebee.Api/cafebee.db`. It's created on startup, migrations are applied automatically, and an empty database is filled with:
+
+- 6 categories and 30 menu items (with stock photos)
+- 6 reviews, 3 orders, 3 bookings and 2 contact messages, so the dashboard has something to show
+
+### Tables
+| Table | Main columns |
+|---|---|
+| `Categories` | Name (unique), Description, Icon, SortOrder |
+| `MenuItems` | Name, Description, Price, ImageUrl, Calories, IsAvailable, IsFeatured, IsVegan, CategoryId → Categories |
+| `Orders` | TrackingCode (unique), CustomerName, CustomerPhone, Type, TableNumber, Notes, Status, Total |
+| `OrderItems` | OrderId → Orders, MenuItemId → MenuItems, MenuItemName, UnitPrice, Quantity |
+| `Reservations` | Code (unique), CustomerName, Email, Phone, Date, Time, PartySize, Notes, Status |
+| `Reviews` | AuthorName, Rating (1–5, check constraint), Comment, IsApproved |
+| `ContactMessages` | Name, Email, Subject, Message, IsRead |
+
+Every table also has `Id`, `CreatedAt` and `UpdatedAt`.
+
+To browse the data, open `cafebee.db` with [DB Browser for SQLite](https://sqlitebrowser.org/) or the SQLite extension for VS Code.
+
+### Reset the database
+Stop the app, delete the database files and start it again:
+
+```bash
+# macOS / Linux / Git Bash
+rm backend/src/Cafebee.Api/cafebee.db*
+```
+
+```powershell
+# Windows PowerShell
+Remove-Item backend/src/Cafebee.Api/cafebee.db*
+```
+
+### Change the model (migrations)
+After editing an entity:
+
+```bash
+cd backend
+dotnet tool restore
+dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --output-dir Data/Migrations
+```
+
+The next `dotnet run` applies it.
+
+---
+
+## API reference
+
+Base URL: `http://localhost:5080`. Open **http://localhost:5080/docs** to try everything from the browser.
+🔒 = staff only: send the header `X-Admin-Key: <your key>`.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/categories` | List categories with item counts |
+| GET | `/api/categories/{id}` | One category |
+| POST · PUT · DELETE 🔒 | `/api/categories[/{id}]` | Create, update, delete |
+| GET | `/api/menuitems?categoryId=&search=&featured=&available=` | List and filter menu items |
+| GET | `/api/menuitems/{id}` | One menu item |
+| POST · PUT · DELETE 🔒 | `/api/menuitems[/{id}]` | Create, update, delete |
+| POST | `/api/orders` | Place an order |
+| GET | `/api/orders/track/{code}` | Track an order by its code |
+| GET 🔒 | `/api/orders?status=` | List orders |
+| GET · PUT · DELETE 🔒 | `/api/orders/{id}` | Read, edit (pending only), delete |
+| PATCH 🔒 | `/api/orders/{id}/status` | Change status `{ "status": "Preparing" }` |
+| POST | `/api/reservations` | Book a table |
+| GET | `/api/reservations/code/{code}` | Look up a booking |
+| PATCH | `/api/reservations/code/{code}/cancel` | Cancel a booking |
+| GET 🔒 | `/api/reservations?date=&status=` | List bookings |
+| GET · PUT · DELETE 🔒 | `/api/reservations/{id}` | Read, edit, delete |
+| PATCH 🔒 | `/api/reservations/{id}/status` | Confirm or cancel |
+| GET | `/api/reviews` | Approved reviews |
+| GET | `/api/reviews/summary` | Average rating and count |
+| POST | `/api/reviews` | Leave a review (waits for approval) |
+| GET 🔒 | `/api/reviews/all` | All reviews |
+| GET · PUT · DELETE 🔒 | `/api/reviews/{id}` | Read, edit/approve, delete |
+| POST | `/api/contactmessages` | Send a message |
+| GET · PUT · DELETE 🔒 | `/api/contactmessages[/{id}]` | Read, mark read, delete |
+| GET 🔒 | `/api/stats` | Dashboard numbers |
+| GET | `/api/health` | Health check |
+
+### Example
+
+```bash
+curl -X POST http://localhost:5080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customerName":"Ana Torres","customerPhone":"555-0101","type":"TakeAway","items":[{"menuItemId":6,"quantity":2}]}'
+```
+
+Errors use the standard [Problem Details](https://www.rfc-editor.org/rfc/rfc9457) format:
+
+```json
+{
+  "status": 400,
+  "title": "Request not allowed",
+  "detail": "'Seeded Rye Loaf' is sold out right now."
+}
+```
+
+| Status | When |
+|---|---|
+| 200 / 201 / 204 | OK / created / deleted |
+| 400 | Invalid data or a business rule was broken |
+| 401 | Missing or wrong `X-Admin-Key` |
+| 404 | Not found |
+| 409 | Conflict (duplicate name, item still in use) |
+
+---
+
+## Tests
+
+```bash
+cd backend
+dotnet test
+```
+
+46 xUnit tests:
+- **Domain:** order totals, status workflow, reservation rules, reference codes
+- **Services:** prices from the menu, sold-out items, booking rules with a fake clock, duplicate categories, review moderation (in-memory SQLite)
+- **API:** real HTTP calls with `WebApplicationFactory` (401 without the key, 404 Problem Details, place and track an order)
+
+The tests use their own temporary database and never touch `cafebee.db`. GitHub Actions runs them on every push and pull request.
+
+---
+
+## Configuration
+
+Backend settings live in `backend/src/Cafebee.Api/appsettings.json` (and `appsettings.Development.json` for local overrides).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ConnectionStrings:Cafebee` | `Data Source=cafebee.db` | SQLite file (relative to the API project folder) |
+| `Admin:ApiKey` | `cafebee-admin-2026` in Development, empty otherwise | Staff key. If empty, staff endpoints are locked |
+| `Cafe:OpensAt` / `ClosesAt` / `LastReservationAt` | `08:00` / `20:00` / `19:00` | Opening hours used for bookings |
+| `Cafe:MaxGuestsPerHour` | `30` | Booking capacity per hour |
+| `Cafe:MaxDaysAhead` | `60` | How far ahead people can book |
+| `Cors:AllowedOrigins` | Live Server ports in Development | Other origins allowed to call the API |
+| `Frontend:Path` | `../../../frontend` | Folder the API serves the website from |
+
+**Change the admin key** without editing files by setting an environment variable before `dotnet run`:
+
+```powershell
+# Windows PowerShell
+$env:Admin__ApiKey = "my-secret-key"
+```
+
+```bash
+# macOS / Linux
+export Admin__ApiKey="my-secret-key"
+```
+
+> The development key is in the repository on purpose so the project runs out of the box. Always use your own key outside your computer.
+
+Frontend settings (café name, address, phone, map location, opening hours shown on the site) are in `frontend/js/config.js`. Keep the hours in sync with the `Cafe` section above.
+
+---
+
+## How we work on GitHub
+
+Every change goes through an **issue → branch → pull request → review → merge** cycle.
+
+1. **Issue:** describe the task with the *Feature request* or *Bug report* template and add a label (`backend`, `frontend`, `testing`, `devops`, `documentation`).
+2. **Branch** from `main`, named after the type of work:
+   `feature/<name>`, `fix/<name>`, `test/<name>`, `docs/<name>`, `chore/<name>`.
+3. **Commits** follow [Conventional Commits](https://www.conventionalcommits.org): `feat(backend): …`, `fix(frontend): …`, `test: …`, `docs: …`, `chore: …`.
+4. **Pull request** into `main` using the PR template. Write `Closes #<issue>` so the issue closes on merge.
+5. **CI** (`.github/workflows/ci.yml`) builds the backend and runs the tests. Merge only when it's green.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
+
+---
+
+## Credits
+
+- Food and café photos: free stock photos from [Unsplash](https://unsplash.com) ([Unsplash License](https://unsplash.com/license)).
+- Icons: [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
+- Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Nunito](https://fonts.google.com/specimen/Nunito) (SIL Open Font License).
+- Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+
+Cafebee, its address and phone number are fictional.
