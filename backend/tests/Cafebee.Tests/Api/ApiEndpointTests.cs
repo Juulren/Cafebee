@@ -15,7 +15,8 @@ public class ApiEndpointTests(CafebeeApiFactory factory) : IClassFixture<Cafebee
         var items = await client.GetFromJsonAsync<List<MenuItemDto>>("/api/menuitems");
 
         Assert.NotNull(items);
-        Assert.True(items.Count >= 30);
+        Assert.True(items.Count >= 48, $"Expected the full menu of 48 items, got {items.Count}.");
+        Assert.Contains(items, i => i.Name == "Honey Cake");
     }
 
     [Theory]
