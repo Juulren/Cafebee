@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff · Cafebee</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fff3e6">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&family=Nunito:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script type="module" src="js/pages/admin.js"></script>
+</head>
+<body class="admin-body">
+  <!-- Sign in -->
+  <section class="login" data-login hidden>
+    <div class="blob blob--honey" style="width:420px;height:420px;top:-120px;right:-80px"></div>
+    <div class="blob blob--lavender" style="width:320px;height:320px;bottom:-100px;left:-80px;animation-delay:-5s"></div>
+    <div class="login__card">
+      <a class="brand" href="index.html"><span data-logo></span><span class="brand__name">Cafe<b>bee</b></span></a>
+      <h1 style="font-size:var(--fs-2xl);margin-bottom:var(--space-2)">Staff sign in</h1>
+      <p class="muted">Manage orders, bookings, the menu, reviews and messages.</p>
+      <form class="form-grid" novalidate>
+        <div class="field">
+          <input class="field__input" id="admin-key" name="key" type="password" placeholder=" " required autocomplete="current-password" data-error="Enter the admin key.">
+          <label class="field__label" for="admin-key">Admin key</label>
+          <span class="field__hint">Set in <code>Admin:ApiKey</code> (see the README).</span>
+          <span class="field__error"></span>
+        </div>
+        <div class="form-alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
+        <button class="btn btn--primary btn--lg btn--block" type="submit"><span class="material-symbols-rounded" aria-hidden="true">login</span><span>Sign in</span></button>
+      </form>
+      <p style="margin:var(--space-5) 0 0;text-align:center"><a href="index.html" class="muted">← Back to the website</a></p>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <div class="admin" data-app hidden>
+    <nav class="rail" data-rail aria-label="Dashboard sections"></nav>
+    <main class="admin-main" id="main">
+      <div class="admin-topbar">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0">Cafebee staff</span>
+          <h1 data-title>Overview</h1>
+        </div>
+        <div class="admin-topbar__actions" data-actions></div>
+      </div>
+      <div data-content aria-live="polite"></div>
+    </main>
+  </div>
+</body>
+</html>
