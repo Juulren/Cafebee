@@ -490,3 +490,6 @@ $RECYCLE.BIN/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local Claude Code settings
+.claude/
