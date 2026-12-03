@@ -78,18 +78,18 @@
               </div>
               <div class="form-grid form-grid--2">
                 <div class="field">
-                  <input class="field__input" id="res-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" autocomplete="name" data-error="Tell us your name.">
+                  <input class="field__input" id="res-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" data-rule="name" autocomplete="name" data-error="Tell us your name.">
                   <label class="field__label" for="res-name">Full name</label>
                   <span class="field__error"></span>
                 </div>
                 <div class="field">
-                  <input class="field__input" id="res-phone" name="phone" type="tel" placeholder=" " required maxlength="30" autocomplete="tel" data-error="We need a phone number.">
+                  <input class="field__input" id="res-phone" name="phone" type="tel" placeholder=" " required maxlength="30" data-rule="phone" inputmode="tel" autocomplete="tel" data-error="We need a phone number.">
                   <label class="field__label" for="res-phone">Phone</label>
                   <span class="field__error"></span>
                 </div>
               </div>
               <div class="field">
-                <input class="field__input" id="res-email" name="email" type="email" placeholder=" " required maxlength="120" autocomplete="email" data-error="Enter a valid email address.">
+                <input class="field__input" id="res-email" name="email" type="email" placeholder=" " required maxlength="120" data-rule="email" inputmode="email" autocomplete="email" data-error="Enter a valid email address.">
                 <label class="field__label" for="res-email">Email</label>
                 <span class="field__error"></span>
               </div>
@@ -111,7 +111,7 @@
             <p style="margin-bottom:var(--space-3)">Check or cancel your reservation with your booking code.</p>
             <form class="form-grid" data-lookup-form novalidate style="grid-template-columns:1fr auto;align-items:start">
               <div class="field">
-                <input class="field__input" id="lookup-code" name="code" placeholder=" " required minlength="8" maxlength="8" autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800" data-error="Codes have 8 letters and numbers.">
+                <input class="field__input" id="lookup-code" name="code" placeholder=" " required minlength="8" maxlength="20" data-rule="code" autocapitalize="characters" spellcheck="false" autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800" data-error="Codes have 8 letters and numbers.">
                 <label class="field__label" for="lookup-code">Booking code</label>
                 <span class="field__error"></span>
               </div>

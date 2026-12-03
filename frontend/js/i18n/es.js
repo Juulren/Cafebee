@@ -314,6 +314,19 @@ export default {
   "Pending": "Pendiente",
   "Completed": "Entregado",
 
+  // ---- Form validation (js/ui/validation.js) ----
+  "This field is required.": "Este campo es obligatorio.",
+  "Use at least {count} characters.": "Usa al menos {count} caracteres.",
+  "Enter a number.": "Escribe un número.",
+  "Enter a whole number.": "Escribe un número entero.",
+  "Enter a number from {min} to {max}.": "Escribe un número del {min} al {max}.",
+  "Use at most 2 decimals.": "Usa como máximo 2 decimales.",
+  "Pick a date between {min} and {max}.": "Elige una fecha entre el {min} y el {max}.",
+  "Use letters only (spaces, apostrophes, dots and hyphens are fine).": "Usa solo letras (se permiten espacios, apóstrofos, puntos y guiones).",
+  "Enter a valid phone number (7 to 15 digits).": "Escribe un teléfono válido (de 7 a 15 dígitos).",
+  "Paste a valid image URL (starting with http or https).": "Pega una URL de imagen válida (que empiece con http o https).",
+  "Use lowercase letters, numbers and underscores.": "Usa minúsculas, números y guiones bajos.",
+
   // ---- Staff dashboard ----
   "Staff sign in": "Acceso para el personal",
   "Manage orders, bookings, the menu, reviews and messages.": "Administra pedidos, reservaciones, el menú, reseñas y mensajes.",

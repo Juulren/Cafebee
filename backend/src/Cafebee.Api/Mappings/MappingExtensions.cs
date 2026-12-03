@@ -79,8 +79,9 @@ public static class MappingExtensions
         res.CustomerName = r.CustomerName.Trim();
         res.Email = r.Email.Trim();
         res.Phone = r.Phone.Trim();
-        res.Date = r.Date;
-        res.Time = r.Time;
+        // [Required] has already rejected requests without a date or time.
+        res.Date = r.Date!.Value;
+        res.Time = r.Time!.Value;
         res.PartySize = r.PartySize;
         res.Notes = string.IsNullOrWhiteSpace(r.Notes) ? null : r.Notes.Trim();
     }

@@ -77,6 +77,8 @@ for (const file of walk(join(ROOT, "js")).filter((f) => f.endsWith(".js") && !f.
   const where = relative(ROOT, file).replaceAll("\\", "/");
   for (const [, text] of js.matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)) add(unescapeJs(text), where);
   for (const [, text] of js.matchAll(/data-error="([^"$]+)"/g)) add(text, where);
+  // Validation rule messages (js/ui/validation.js), translated with t(rule.message)
+  if (where.endsWith("validation.js")) for (const [, text] of js.matchAll(/\bmessage: "([^"]+)"/g)) add(text, where);
   if (where.startsWith("js/admin/")) {
     // Staff form fields: formDialog.js translates these unless the field is marked raw.
     for (const [line] of js.matchAll(/^.*\bname: "[^"]+".*$/gm)) {

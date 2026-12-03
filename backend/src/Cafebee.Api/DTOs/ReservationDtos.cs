@@ -1,3 +1,5 @@
+using Cafebee.Api.Localization;
+using Cafebee.Api.Validation;
 using System.ComponentModel.DataAnnotations;
 using Cafebee.Api.Models.Enums;
 
@@ -25,28 +27,35 @@ public record ReservationLookupDto(
     int PartySize,
     ReservationStatus Status);
 
-public record ReservationRequest
+public record ReservationRequest : IValidatableObject
 {
-    [Required, StringLength(80, MinimumLength = 2)]
+    [Required, PersonName]
     public string CustomerName { get; init; } = string.Empty;
 
-    [Required, EmailAddress, StringLength(120)]
+    [Required, StrictEmail]
     public string Email { get; init; } = string.Empty;
 
-    [Required, Phone, StringLength(30)]
+    [Required, PhoneNumber]
     public string Phone { get; init; } = string.Empty;
 
+    /// <summary>Nullable so a missing date is an error, not 0001-01-01.</summary>
     [Required]
-    public DateOnly Date { get; init; }
+    public DateOnly? Date { get; init; }
 
     [Required]
-    public TimeOnly Time { get; init; }
+    public TimeOnly? Time { get; init; }
 
-    [Range(1, 12, ErrorMessage = "We take bookings for 1 to 12 guests. For bigger groups, please contact us.")]
     public int PartySize { get; init; } = 2;
 
-    [StringLength(300)]
+    [TrimmedLength(0, 300)]
     public string? Notes { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (PartySize is < 1 or > 12)
+            yield return new ValidationResult(
+                Messages.Get("We take bookings for 1 to 12 guests. For bigger groups, please contact us."), [nameof(PartySize)]);
+    }
 }
 
 public record ReservationStatusRequest

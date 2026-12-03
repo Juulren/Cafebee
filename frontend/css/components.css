@@ -1432,3 +1432,40 @@ dialog.dialog.is-closing::backdrop {
   font-size: var(--fs-xs);
   font-weight: 800;
 }
+
+/* ---------- Live validation (js/ui/validation.js) ---------- */
+.field__counter {
+  align-self: flex-end;
+  margin-top: 2px;
+  padding-right: var(--space-2);
+  color: var(--c-text-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.field__counter.is-near {
+  color: var(--c-warning);
+  font-weight: 800;
+}
+
+/* Why a key was refused: shows for a moment, doesn't mark the field invalid */
+.field__flash {
+  max-height: 0;
+  overflow: hidden;
+  padding-left: var(--space-4);
+  color: var(--c-warning);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity var(--dur-2), max-height var(--dur-2);
+}
+
+.field__flash.is-visible {
+  max-height: 3em;
+  margin-top: 2px;
+  opacity: 1;
+}
+
+.field.has-error .field__flash {
+  display: none;
+}

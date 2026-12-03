@@ -10,7 +10,7 @@ import { messagesView } from "../admin/views/messages.js";
 import { logoSvg } from "../ui/logo.js";
 import { enableRipples } from "../ui/ripple.js";
 import { toast, toastError } from "../ui/toast.js";
-import { showErrors, validateLocally, withLoading } from "../ui/forms.js";
+import { showErrors, validateLocally, withLoading, enableLiveValidation } from "../ui/forms.js";
 import { wireThemeToggle } from "../ui/theme.js";
 import { wireLanguageMenu } from "../ui/languageMenu.js";
 import { t } from "../i18n/i18n.js";
@@ -43,6 +43,7 @@ let badgeTimer;
 let currentViewId = null;
 
 enableRipples(".btn, .icon-btn, .chip, .rail__item");
+enableLiveValidation();
 wireThemeToggle(document.querySelector("[data-login-theme]"));
 wireLanguageMenu(document.querySelector("[data-login-lang]"));
 document.querySelectorAll("[data-logo]").forEach((el) => (el.innerHTML = logoSvg));

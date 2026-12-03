@@ -103,7 +103,10 @@ function renderField(field, values) {
     field.required ? "required" : "",
     field.min !== undefined ? `min="${field.min}"` : "",
     field.max !== undefined ? `max="${field.max}"` : "",
-    field.step !== undefined ? `step="${field.step}"` : "",
+    // Number fields take whole numbers unless a step like 0.01 says otherwise.
+    field.step !== undefined ? `step="${field.step}"` : field.type === "number" ? 'step="1"' : "",
+    field.rule ? `data-rule="${field.rule}"` : "",
+    field.inputmode ? `inputmode="${field.inputmode}"` : field.type === "number" ? `inputmode="${String(field.step ?? 1).includes(".") ? "decimal" : "numeric"}"` : "",
     field.maxLength ? `maxlength="${field.maxLength}"` : "",
     field.minLength ? `minlength="${field.minLength}"` : "",
     field.error ? `data-error="${escapeHtml(field.raw ? field.error : t(field.error))}"` : "",

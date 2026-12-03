@@ -10,6 +10,7 @@ import { onStockChange } from "../core/stockFeed.js";
 import { toast } from "./toast.js";
 import { wireThemeToggle } from "./theme.js";
 import { wireLanguageMenu } from "./languageMenu.js";
+import { enableLiveValidation } from "./validation.js";
 import { LANGUAGES, lang, setLanguage } from "../i18n/i18n.js";
 import { t } from "../i18n/i18n.js";
 
@@ -30,6 +31,7 @@ export function initLayout({ page } = {}) {
   initCartSheet();
   renderFab();
   enableRipples();
+  enableLiveValidation();
   observeReveals();
   watchScroll();
   watchStockForCart();

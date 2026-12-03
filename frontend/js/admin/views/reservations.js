@@ -9,10 +9,10 @@ const FILTERS = ["Upcoming", "Pending", "Confirmed", "Cancelled", "All"];
 let filter = "Upcoming";
 
 const FIELDS = [
-  { name: "customerName", label: "Guest name", required: true, minLength: 2, maxLength: 80 },
-  { name: "phone", label: "Phone", type: "tel", required: true, maxLength: 30 },
-  { name: "email", label: "Email", type: "email", required: true, maxLength: 120, full: true },
-  { name: "date", label: "Date", type: "date", required: true },
+  { name: "customerName", label: "Guest name", required: true, minLength: 2, maxLength: 80, rule: "name" },
+  { name: "phone", label: "Phone", type: "tel", required: true, maxLength: 30, rule: "phone" },
+  { name: "email", label: "Email", type: "email", required: true, maxLength: 120, full: true, rule: "email", inputmode: "email" },
+  { name: "date", label: "Date", type: "date", required: true, min: toIsoDate() },
   { name: "time", label: "Time", type: "time", required: true, min: "08:00", max: "19:00", step: 900 },
   { name: "partySize", label: "Guests", type: "number", required: true, min: 1, max: 12 },
   { name: "notes", label: "Notes", type: "textarea", maxLength: 300 },

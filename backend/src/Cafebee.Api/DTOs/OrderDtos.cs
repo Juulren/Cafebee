@@ -1,3 +1,5 @@
+using Cafebee.Api.Localization;
+using Cafebee.Api.Validation;
 using System.ComponentModel.DataAnnotations;
 using Cafebee.Api.Models.Enums;
 
@@ -39,10 +41,10 @@ public record OrderLineRequest
 
 public record OrderRequest : IValidatableObject
 {
-    [Required, StringLength(80, MinimumLength = 2)]
+    [Required, PersonName]
     public string CustomerName { get; init; } = string.Empty;
 
-    [Required, Phone, StringLength(30)]
+    [Required, PhoneNumber]
     public string CustomerPhone { get; init; } = string.Empty;
 
     public OrderType Type { get; init; } = OrderType.TakeAway;
@@ -50,16 +52,20 @@ public record OrderRequest : IValidatableObject
     [Range(1, 50)]
     public int? TableNumber { get; init; }
 
-    [StringLength(300)]
+    [TrimmedLength(0, 300)]
     public string? Notes { get; init; }
 
-    [Required, MinLength(1, ErrorMessage = "Add at least one item to the order.")]
+    [Required]
     public List<OrderLineRequest> Items { get; init; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (Type == OrderType.DineIn && TableNumber is null)
-            yield return new ValidationResult("Dine-in orders need a table number.", [nameof(TableNumber)]);
+            yield return new ValidationResult(Messages.Get("Dine-in orders need a table number."), [nameof(TableNumber)]);
+        if (Items.Count == 0)
+            yield return new ValidationResult(Messages.Get("Add at least one item to the order."), [nameof(Items)]);
+        if (Items.Count > 30)
+            yield return new ValidationResult(Messages.Get("An order can have at most {0} different items.", 30), [nameof(Items)]);
     }
 }
 

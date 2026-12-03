@@ -75,7 +75,7 @@ export const reviewsView = {
           title: t("Edit review"),
           icon: "rate_review",
           fields: [
-            { name: "authorName", label: "Name", required: true, minLength: 2, maxLength: 80 },
+            { name: "authorName", label: "Name", required: true, minLength: 2, maxLength: 80, rule: "name" },
             { name: "rating", label: "Rating", type: "select", numeric: true, translateOptions: false, options: [5, 4, 3, 2, 1].map((n) => ({ value: n, label: n === 1 ? t("1 star") : t("{count} stars", { count: n }) })) },
             { name: "comment", label: "Comment", type: "textarea", required: true, minLength: 10, maxLength: 500 },
             { name: "flags", type: "switches", options: [{ name: "isApproved", label: "Published on the website" }] },

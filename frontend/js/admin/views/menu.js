@@ -40,7 +40,7 @@ export const menuView = {
         <label class="search" style="max-width:320px">
           <span class="material-symbols-rounded" aria-hidden="true">search</span>
           <span class="visually-hidden">${t("Search items")}</span>
-          <input type="search" placeholder="${t("Search items")}" value="${escapeHtml(search)}" data-search>
+          <input type="search" placeholder="${t("Search items")}" value="${escapeHtml(search)}" data-search maxlength="60">
         </label>
         <select class="field__input" data-category style="min-height:48px;padding-top:0;padding-bottom:0;max-width:240px;border-radius:var(--r-full)" aria-label="${t("Filter by category")}">
           <option value="">${t("All categories")}</option>
@@ -155,7 +155,7 @@ async function editItem(item, refresh, categories) {
     title: item ? t("Edit {name}", { name: item.name }) : t("New menu item"),
     icon: item ? "edit" : "add_circle",
     fields: [
-      { name: "imageUrl", label: "Photo URL", type: "image", required: true, maxLength: 500, hint: "Paste an image link, e.g. from unsplash.com", error: "Paste a valid image URL." },
+      { name: "imageUrl", label: "Photo URL", type: "image", required: true, maxLength: 500, rule: "url", hint: "Paste an image link, e.g. from unsplash.com", error: "Paste a valid image URL." },
       { name: "name", label: "Name (English)", required: true, minLength: 2, maxLength: 80 },
       { name: "categoryId", label: "Category", type: "select", required: true, numeric: true, placeholder: "Choose…", translateOptions: false, options: categories.map((c) => ({ value: c.id, label: c.name })) },
       { name: "price", label: "Price", type: "number", required: true, min: 0.01, max: 999.99, step: 0.01 },
