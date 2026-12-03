@@ -10,14 +10,14 @@ namespace Cafebee.Api.Services;
 public class ReservationPolicy(
     IReservationRepository reservations,
     IOptions<CafeOptions> options,
-    TimeProvider clock) : IReservationPolicy
+    ICafeClock clock) : IReservationPolicy
 {
     private readonly CafeOptions _cafe = options.Value;
 
     public async Task EnsureCanBookAsync(ReservationRequest request, int? existingReservationId = null, CancellationToken ct = default)
     {
-        var now = clock.GetLocalNow().DateTime;
-        var today = DateOnly.FromDateTime(now);
+        var now = clock.Now;
+        var today = clock.Today;
 
         if (request.Date < today || (request.Date == today && request.Time <= TimeOnly.FromDateTime(now)))
             throw new BusinessRuleException("That time has already passed. Please choose a time in the future.");

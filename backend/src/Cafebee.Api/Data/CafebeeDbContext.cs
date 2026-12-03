@@ -3,8 +3,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cafebee.Api.Data;
 
-public class CafebeeDbContext(DbContextOptions<CafebeeDbContext> options) : DbContext(options)
+/// <summary>
+/// The app's database. Used with SQLite on a developer's PC.
+/// <see cref="PostgresCafebeeDbContext"/> is the same model on PostgreSQL (production), with its own migrations.
+/// </summary>
+public class CafebeeDbContext : DbContext
 {
+    public CafebeeDbContext(DbContextOptions<CafebeeDbContext> options) : base(options) { }
+
+    /// <summary>Lets provider-specific subclasses pass their own options type.</summary>
+    protected CafebeeDbContext(DbContextOptions options) : base(options) { }
+
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<Order> Orders => Set<Order>();

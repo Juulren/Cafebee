@@ -5,6 +5,12 @@ public class CafeOptions
 {
     public const string SectionName = "Cafe";
 
+    /// <summary>
+    /// The café's time zone (IANA name, e.g. "America/Mexico_City"). Servers usually run on UTC,
+    /// so "today" and "is this time in the past" must use the café's clock. Empty = the server's zone.
+    /// </summary>
+    public string TimeZone { get; set; } = string.Empty;
+
     public TimeOnly OpensAt { get; set; } = new(8, 0);
     public TimeOnly ClosesAt { get; set; } = new(20, 0);
 

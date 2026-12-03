@@ -23,7 +23,7 @@ public class ReservationPolicyTests : IDisposable
         var clock = new FakeTimeProvider(Now);
         clock.SetLocalTimeZone(TimeZoneInfo.Utc);
         var options = Microsoft.Extensions.Options.Options.Create(new CafeOptions { MaxGuestsPerHour = 10 });
-        _policy = new ReservationPolicy(new ReservationRepository(_db.Context), options, clock);
+        _policy = new ReservationPolicy(new ReservationRepository(_db.Context), options, new CafeClock(clock, options));
     }
 
     [Fact]
