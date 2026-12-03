@@ -4,9 +4,10 @@
 
 Cafebee is a full-stack website for a neighbourhood café. Customers browse an interactive menu, order ahead, track their order, book a table and leave reviews. Staff manage everything from an admin dashboard.
 
-- **Backend:** C# / ASP.NET Core 10 REST API, MVC + SOLID, Entity Framework Core, SQLite
+- **Backend:** C# / ASP.NET Core 10 REST API, MVC + SOLID, Entity Framework Core
 - **Frontend:** HTML, CSS and plain JavaScript (ES modules), Material-style design with pastel colours and animations
-- **Database:** SQLite file created and filled automatically on first run
+- **Database:** SQLite on your PC (nothing to install); PostgreSQL on [Neon](https://neon.tech) online
+- **Hosting:** [Render](https://render.com) runs the website and API from one Docker container, so it works with your PC off
 
 ---
 
@@ -15,14 +16,15 @@ Cafebee is a full-stack website for a neighbourhood café. Customers browse an i
 1. [Features](#features)
 2. [Requirements](#requirements)
 3. [Run it](#run-it)
-4. [Project structure](#project-structure)
-5. [Architecture](#architecture)
-6. [Database](#database)
-7. [API reference](#api-reference)
-8. [Tests](#tests)
-9. [Configuration](#configuration)
-10. [How we work on GitHub](#how-we-work-on-github)
-11. [Credits](#credits)
+4. [Deploy online (Render + Neon)](#deploy-online-render--neon)
+5. [Project structure](#project-structure)
+6. [Architecture](#architecture)
+7. [Database](#database)
+8. [API reference](#api-reference)
+9. [Tests](#tests)
+10. [Configuration](#configuration)
+11. [How we work on GitHub](#how-we-work-on-github)
+12. [Credits](#credits)
 
 ---
 
@@ -109,6 +111,49 @@ The API serves the website, so you don't need anything else. If you prefer to ed
 
 ---
 
+## Deploy online (Render + Neon)
+
+Running `dotnet run` only works while your PC is on. Online, Cafebee uses:
+
+| Part | Service | Free plan |
+|---|---|---|
+| Website + C# API | [Render](https://render.com) web service (Docker) | Sleeps after 15 minutes without visitors; the next visit takes about a minute to wake it up |
+| Database | [Neon](https://neon.tech) PostgreSQL | 0.5 GB, doesn't expire |
+
+The app picks the database from its connection string: a SQLite file on your PC, PostgreSQL when it gets a `postgresql://…` address. Tables are created and the menu is loaded on the first start.
+
+### 1. Create the database on Neon
+1. Go to [neon.tech](https://neon.tech) and sign up with **Continue with GitHub**.
+2. Create a project: name `cafebee`, Postgres 17, region **AWS US East 2 (Ohio)**.
+3. On the project dashboard click **Connect** and copy the connection string. It looks like
+   `postgresql://neondb_owner:…@ep-….us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require`.
+   It contains the password: don't commit it or share it.
+
+### 2. Create the web service on Render
+1. Go to [render.com](https://render.com) and sign up with **GitHub**.
+2. Click **New → Blueprint**, connect your GitHub account and choose the **Cafebee** repository.
+3. Render reads [`render.yaml`](render.yaml) and shows one service, `cafebee`. When it asks for **`ConnectionStrings__Cafebee`**, paste the Neon connection string.
+4. Click **Deploy Blueprint**. The first build takes about 5 minutes.
+5. Your site's address is at the top of the service page, for example `https://cafebee.onrender.com`.
+
+### 3. Sign in as staff
+Render creates a random staff key. In Render open **cafebee → Environment**, reveal **`Admin__ApiKey`**, and use it on `/admin.html`. You can replace it with your own value there.
+
+### Updating the live site
+Every merge to `main` deploys automatically once CI passes (`autoDeployTrigger: checksPass`). CI builds the same Docker image and tests it against SQLite and a real PostgreSQL first.
+
+### Try the production container on your PC (optional)
+With [Docker Desktop](https://www.docker.com/products/docker-desktop/) running:
+
+```bash
+docker build -t cafebee .
+docker run -p 8080:10000 cafebee
+```
+
+Open http://localhost:8080. Without a connection string it uses SQLite inside the container, so the data is lost when the container stops.
+
+---
+
 ## Project structure
 
 ```
@@ -122,7 +167,7 @@ Cafebee/
 │   │   ├── DTOs/                    # V of MVC: what the API returns and accepts (JSON)
 │   │   ├── Services/                # Business logic, behind interfaces
 │   │   ├── Repositories/            # Data access, behind interfaces
-│   │   ├── Data/                    # DbContext, entity configurations, migrations, seed data
+│   │   ├── Data/                    # DbContext (SQLite + PostgreSQL), configurations, migrations, seed
 │   │   ├── Mappings/                # Entity ↔ DTO conversion
 │   │   ├── Filters/                 # [AdminOnly] (X-Admin-Key header)
 │   │   ├── Middleware/              # Exceptions → Problem Details responses
@@ -140,7 +185,9 @@ Cafebee/
 │       ├── services/                # Open-Meteo weather
 │       ├── admin/                   # Admin API client, form builder, dashboard sections
 │       └── pages/                   # One script per page
-└── .github/                         # CI workflow, issue and PR templates
+├── Dockerfile                       # One image with the API and the website (used by Render)
+├── render.yaml                      # Render Blueprint: web service, health check, env vars
+└── .github/                         # CI workflow + smoke test script, issue and PR templates
 ```
 
 ---
@@ -155,12 +202,13 @@ flowchart LR
         Services --> Repositories
         Repositories --> DbContext["CafebeeDbContext<br/>(EF Core)"]
     end
-    DbContext --> SQLite[("cafebee.db<br/>SQLite")]
+    DbContext -- "on your PC" --> SQLite[("cafebee.db<br/>SQLite")]
+    DbContext -- "online" --> Neon[("Neon<br/>PostgreSQL")]
     Browser -- "weather" --> OpenMeteo["Open-Meteo API"]
     Browser -- "map" --> OSM["OpenStreetMap"]
 ```
 
-A request goes **Controller → Service → Repository → DbContext → SQLite**, and each layer only knows the interface of the next one.
+A request goes **Controller → Service → Repository → DbContext → database**, and each layer only knows the interface of the next one.
 
 ### MVC
 | Part | Where | Example |
@@ -176,7 +224,7 @@ A request goes **Controller → Service → Repository → DbContext → SQLite*
 | **O**pen/closed | `Repository<T>` is extended by `MenuItemRepository`, `OrderRepository`… without being changed. In the dashboard, a new section is a new view module; the shell doesn't change. |
 | **L**iskov substitution | Every entity inherits `BaseEntity` and works anywhere a `Repository<T>` is used. |
 | **I**nterface segregation | `IRepository<T>` is split into `IReadRepository<T>` and `IWriteRepository<T>`. |
-| **D**ependency inversion | Controllers depend on `I…Service`, services on `I…Repository`, `IReservationPolicy` and `TimeProvider`. The concrete classes are chosen in one place: `Extensions/ServiceCollectionExtensions.cs`. |
+| **D**ependency inversion | Controllers depend on `I…Service`, services on `I…Repository`, `IReservationPolicy` and `ICafeClock`. The database (SQLite or PostgreSQL) is chosen from configuration without touching any repository. The concrete classes are chosen in one place: `Extensions/ServiceCollectionExtensions.cs`. |
 
 ### OOP
 - **Encapsulation:** `Order.Status` and `Order.Total` have private setters; they only change through `AddItem()` and `ChangeStatus()`.
@@ -197,7 +245,14 @@ A request goes **Controller → Service → Repository → DbContext → SQLite*
 
 ## Database
 
-SQLite through **Entity Framework Core 10**. The database file is `backend/src/Cafebee.Api/cafebee.db`. It's created on startup, migrations are applied automatically, and an empty database is filled with:
+**Entity Framework Core 10** with two providers:
+
+| Where | Database | Migrations |
+|---|---|---|
+| Your PC | SQLite file `backend/src/Cafebee.Api/cafebee.db` | `Data/Migrations/` (`CafebeeDbContext`) |
+| Online | PostgreSQL on Neon | `Data/Migrations/Postgres/` (`PostgresCafebeeDbContext`) |
+
+The database is created on startup, migrations are applied automatically, and an empty database is filled with:
 
 - 6 categories and 30 menu items (with stock photos)
 - 6 reviews, 3 orders, 3 bookings and 2 contact messages, so the dashboard has something to show
@@ -236,10 +291,13 @@ After editing an entity:
 ```bash
 cd backend
 dotnet tool restore
-dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --output-dir Data/Migrations
+# SQLite (your PC)
+dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --context CafebeeDbContext --output-dir Data/Migrations
+# PostgreSQL (online)
+dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --context PostgresCafebeeDbContext --output-dir Data/Migrations/Postgres
 ```
 
-The next `dotnet run` applies it.
+Add both, so your PC and the live site stay in sync. The next start applies them.
 
 ---
 
@@ -312,12 +370,14 @@ cd backend
 dotnet test
 ```
 
-46 xUnit tests:
+50 xUnit tests:
 - **Domain:** order totals, status workflow, reservation rules, reference codes
-- **Services:** prices from the menu, sold-out items, booking rules with a fake clock, duplicate categories, review moderation (in-memory SQLite)
+- **Services:** prices from the menu, sold-out items, booking rules with a fake clock, café time zone, Neon connection URLs, duplicate categories, review moderation (in-memory SQLite)
 - **API:** real HTTP calls with `WebApplicationFactory` (401 without the key, 404 Problem Details, place and track an order)
 
-The tests use their own temporary database and never touch `cafebee.db`. GitHub Actions runs them on every push and pull request.
+The tests use their own temporary database and never touch `cafebee.db`.
+
+GitHub Actions runs them on every push and pull request, then builds the Docker image and runs [`.github/scripts/smoke-test.sh`](.github/scripts/smoke-test.sh) against it twice: once with SQLite and once with a real PostgreSQL.
 
 ---
 
@@ -327,8 +387,9 @@ Backend settings live in `backend/src/Cafebee.Api/appsettings.json` (and `appset
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `ConnectionStrings:Cafebee` | `Data Source=cafebee.db` | SQLite file (relative to the API project folder) |
+| `ConnectionStrings:Cafebee` | `Data Source=cafebee.db` | SQLite file (relative to the API project folder), or a `postgresql://…` URL for PostgreSQL |
 | `Admin:ApiKey` | `cafebee-admin-2026` in Development, empty otherwise | Staff key. If empty, staff endpoints are locked |
+| `Cafe:TimeZone` | `America/Mexico_City` | The café's time zone. Servers run on UTC, so "today" and "already past" use this |
 | `Cafe:OpensAt` / `ClosesAt` / `LastReservationAt` | `08:00` / `20:00` / `19:00` | Opening hours used for bookings |
 | `Cafe:MaxGuestsPerHour` | `30` | Booking capacity per hour |
 | `Cafe:MaxDaysAhead` | `60` | How far ahead people can book |
