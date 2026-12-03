@@ -1,19 +1,27 @@
 using Cafebee.Api.Extensions;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddCafebeeDatabase(builder.Configuration, builder.Environment);
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services
+    .AddCafebeeDatabase(builder.Configuration, builder.Environment)
+    .AddCafebeeRepositories()
+    .AddCafebeeServices(builder.Configuration)
+    .AddCafebeeWeb(builder.Configuration);
 
 var app = builder.Build();
 
 await app.InitializeDatabaseAsync();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
+
+// API documentation: /openapi/v1.json and the interactive reference at /docs
+app.MapOpenApi();
+app.MapScalarApiReference("/docs", options => options
+    .WithTitle("Cafebee API")
+    .WithTheme(ScalarTheme.Purple));
 
 app.MapControllers();
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
