@@ -781,7 +781,7 @@ dialog.dialog.is-closing {
 }
 
 dialog.dialog::backdrop {
-  background: rgb(59 42 34 / 0.45);
+  background: var(--c-scrim);
   backdrop-filter: blur(3px);
   animation: fade-in var(--dur-3) var(--ease-standard);
 }
@@ -831,7 +831,7 @@ dialog.dialog.is-closing::backdrop {
   top: var(--space-3);
   right: var(--space-3);
   z-index: 2;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--c-glass);
   backdrop-filter: blur(6px);
 }
 
@@ -941,7 +941,7 @@ dialog.dialog.is-closing::backdrop {
 .sheet__scrim {
   position: absolute;
   inset: 0;
-  background: rgb(59 42 34 / 0.4);
+  background: var(--c-scrim);
   opacity: 0;
   transition: opacity var(--dur-3) var(--ease-standard);
 }
@@ -1014,7 +1014,7 @@ dialog.dialog.is-closing::backdrop {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  background: linear-gradient(90deg, transparent, var(--c-shimmer), transparent);
   transform: translateX(-100%);
   animation: shimmer 1.4s infinite;
 }

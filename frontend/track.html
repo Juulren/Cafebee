@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Track your order · Cafebee</title>
   <meta name="description" content="Follow your Cafebee order with your tracking code.">
+  <script>
+    // Sets the theme before the page is drawn, so there's no flash. See js/ui/theme.js.
+    document.documentElement.dataset.theme = localStorage.getItem("cafebee.theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <meta name="theme-color" content="#fff8f1">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">

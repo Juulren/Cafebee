@@ -21,7 +21,14 @@ public static class FrontendExtensions
 
         var files = new PhysicalFileProvider(path);
         app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
-        app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = files,
+            // Browsers must check for a newer version every time (a cheap 304 when nothing changed).
+            // Without this they guess a cache time, and after a deploy a visitor could get
+            // old CSS with new JavaScript.
+            OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+        });
         app.Logger.LogInformation("Serving the website from {Path}", path);
         return app;
     }

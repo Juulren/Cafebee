@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Staff · Cafebee</title>
   <meta name="robots" content="noindex">
+  <script>
+    // Sets the theme before the page is drawn, so there's no flash. See js/ui/theme.js.
+    document.documentElement.dataset.theme = localStorage.getItem("cafebee.theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <meta name="theme-color" content="#fff3e6">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +29,10 @@
   <section class="login" data-login hidden>
     <div class="blob blob--honey" style="width:420px;height:420px;top:-120px;right:-80px"></div>
     <div class="blob blob--lavender" style="width:320px;height:320px;bottom:-100px;left:-80px;animation-delay:-5s"></div>
-    <div class="login__card">
+    <div class="login__card" style="position:relative">
+      <button class="icon-btn" type="button" data-login-theme aria-label="Switch theme" style="position:absolute;top:16px;right:16px">
+        <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
       <a class="brand" href="index.html"><span data-logo></span><span class="brand__name">Cafe<b>bee</b></span></a>
       <h1 style="font-size:var(--fs-2xl);margin-bottom:var(--space-2)">Staff sign in</h1>
       <p class="muted">Manage orders, bookings, the menu, reviews and messages.</p>

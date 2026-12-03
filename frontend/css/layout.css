@@ -235,8 +235,8 @@
 .app-footer {
   margin-top: auto;
   padding: var(--space-8) 0 var(--space-5);
-  background: var(--c-primary);
-  color: color-mix(in srgb, var(--c-on-primary) 80%, transparent);
+  background: var(--c-footer-bg);
+  color: color-mix(in srgb, var(--c-footer-fg) 80%, transparent);
 }
 
 .app-footer a {
@@ -249,7 +249,7 @@
 }
 
 .app-footer .brand {
-  color: var(--c-on-primary);
+  color: var(--c-footer-fg);
 }
 
 .footer-grid {
