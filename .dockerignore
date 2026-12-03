@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+**/bin
+**/obj
+**/*.db
+**/*.db-shm
+**/*.db-wal
+backend/tests
+*.md

@@ -1,0 +1,20 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# One free web service that runs the Docker image (API + website).
+# The database is Neon PostgreSQL. Paste its connection string when Render asks for ConnectionStrings__Cafebee.
+services:
+  - type: web
+    name: cafebee
+    runtime: docker
+    plan: free
+    region: ohio                  # close to Neon's AWS us-east-2 (Ohio) region
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass # deploys each merge to main once CI passes
+    envVars:
+      - key: ConnectionStrings__Cafebee
+        sync: false               # secret: you paste the Neon URL in the Render dashboard
+      - key: Admin__ApiKey
+        generateValue: true       # Render creates a random staff key (see Environment tab)
+      - key: Cafe__TimeZone
+        value: America/Mexico_City

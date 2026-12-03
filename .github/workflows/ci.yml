@@ -27,3 +27,49 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
+
+  # Builds the same Docker image Render deploys and checks it really starts,
+  # first with SQLite, then against a real PostgreSQL (like Neon in production).
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cafebee
+          POSTGRES_PASSWORD: cafebee
+          POSTGRES_DB: cafebee
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cafebee"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t cafebee .
+
+      - name: Smoke test with SQLite
+        run: |
+          docker run -d --name app-sqlite -p 8080:10000 -e Admin__ApiKey=ci-key cafebee
+          ./.github/scripts/smoke-test.sh http://localhost:8080 ci-key
+          docker rm -f app-sqlite
+
+      - name: Smoke test with PostgreSQL
+        run: |
+          docker run -d --name app-pg --network host \
+            -e ASPNETCORE_HTTP_PORTS=8081 \
+            -e Admin__ApiKey=ci-key \
+            -e "ConnectionStrings__Cafebee=postgresql://cafebee:cafebee@localhost:5432/cafebee?sslmode=disable" \
+            cafebee
+          ./.github/scripts/smoke-test.sh http://localhost:8081 ci-key
+          docker logs app-pg | grep -q "Npgsql" && echo "Confirmed: running on PostgreSQL"
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker logs app-sqlite || true
+          docker logs app-pg || true
