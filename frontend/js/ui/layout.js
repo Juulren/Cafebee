@@ -8,6 +8,7 @@ import { initCartSheet, openCart } from "./cartSheet.js";
 import { createSheet } from "./sheet.js";
 import { onStockChange } from "../core/stockFeed.js";
 import { toast } from "./toast.js";
+import { wireThemeToggle } from "./theme.js";
 
 const NAV = [
   { href: "index.html", label: "Home", icon: "home" },
@@ -60,6 +61,9 @@ function renderHeader(page) {
         <a class="btn btn--sm btn--tonal" href="track.html">
           <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span><span>Track order</span>
         </a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+          <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
         <button class="icon-btn" type="button" data-open-cart aria-label="Open your order">
           <span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span>
           <span class="badge" data-cart-count hidden>0</span>
@@ -87,6 +91,7 @@ function renderHeader(page) {
   const toggle = header.querySelector(".menu-toggle");
   toggle.addEventListener("click", () => navSheet.open(toggle));
   header.querySelector("[data-open-cart]").addEventListener("click", (e) => openCart(e.currentTarget));
+  wireThemeToggle(header.querySelector("[data-theme-toggle]"));
 
   const badge = header.querySelector("[data-cart-count]");
   let lastCount = cart.count;

@@ -92,6 +92,18 @@
   --container: 1200px;
   --header-h: 72px;
 
+  /* Overlays and special surfaces (have their own dark values) */
+  --c-glass: rgb(255 255 255 / 0.92);        /* floating cards, buttons over photos */
+  --c-icon-chip: rgb(255 255 255 / 0.7);     /* round icon backgrounds on pastel cards */
+  --c-shimmer: rgb(255 255 255 / 0.6);       /* skeleton loaders */
+  --c-scrim: rgb(59 42 34 / 0.45);           /* behind dialogs and drawers */
+  --c-footer-bg: #5a3a2e;
+  --c-footer-fg: #fff8f1;
+  --c-photo-filter: none;
+  --c-map-filter: saturate(0.85) sepia(0.12);
+
+  color-scheme: light;
+
   /* Motion */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
@@ -101,6 +113,70 @@
   --dur-2: 250ms;
   --dur-3: 400ms;
   --dur-4: 600ms;
+}
+
+/* ==========================================================================
+   Dark theme: deep cocoa surfaces, softened pastels, light text.
+   Set by <html data-theme="dark"> (see the inline script in each page's <head>).
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --c-bg: #17110e;
+  --c-surface: #211915;
+  --c-surface-low: #1c1512;
+  --c-surface-high: #30251f;
+  --c-line: #3a2d26;
+  --c-line-strong: #574539;
+
+  --c-text: #f7ece2;
+  --c-text-2: #cdb9ab;
+  --c-text-3: #9a8577;
+
+  /* Honey becomes the main accent on dark backgrounds */
+  --c-primary: #f6c770;
+  --c-primary-hover: #ffd88f;
+  --c-on-primary: #2a1b10;
+  --c-honey: #f6c770;
+  --c-honey-strong: #f2b33d;
+  --c-honey-soft: #3f3018;
+
+  --c-peach: #43291f;
+  --c-blush: #44242f;
+  --c-mint: #1f3a2b;
+  --c-lavender: #2e2a49;
+  --c-sky: #1e3445;
+  --c-butter: #403719;
+
+  --c-on-peach: #ffc7ad;
+  --c-on-blush: #f8bdd0;
+  --c-on-mint: #a6e1c0;
+  --c-on-lavender: #cfc6fa;
+  --c-on-sky: #b3d9f5;
+  --c-on-honey: #ffe1a1;
+
+  --c-success: #7fd6a7;
+  --c-success-bg: #1d3828;
+  --c-warning: #ffd27a;
+  --c-warning-bg: #3f3214;
+  --c-error: #ffb4ab;
+  --c-error-bg: #47211d;
+  --c-info: #a9d4f5;
+  --c-info-bg: #1d3244;
+
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px 1px rgb(0 0 0 / 0.25);
+  --elev-2: 0 1px 2px rgb(0 0 0 / 0.45), 0 3px 8px 2px rgb(0 0 0 / 0.3);
+  --elev-3: 0 4px 8px 3px rgb(0 0 0 / 0.35), 0 2px 3px rgb(0 0 0 / 0.45);
+  --elev-4: 0 12px 32px -6px rgb(0 0 0 / 0.6), 0 4px 10px rgb(0 0 0 / 0.35);
+
+  --c-glass: rgb(33 25 21 / 0.9);
+  --c-icon-chip: rgb(255 255 255 / 0.08);
+  --c-shimmer: rgb(255 255 255 / 0.06);
+  --c-scrim: rgb(0 0 0 / 0.6);
+  --c-footer-bg: #0f0b09;
+  --c-footer-fg: #f7ece2;
+  --c-photo-filter: brightness(0.92) saturate(0.95);
+  --c-map-filter: invert(0.9) hue-rotate(180deg) saturate(0.6) brightness(0.95);
+
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cafebee · Specialty coffee & bakery</title>
   <meta name="description" content="Cafebee is a neighbourhood café with specialty coffee, fresh pastries and all-day breakfast. Order ahead or book a table.">
+  <script>
+    // Sets the theme before the page is drawn, so there's no flash. See js/ui/theme.js.
+    document.documentElement.dataset.theme = localStorage.getItem("cafebee.theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <meta name="theme-color" content="#fff8f1">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">

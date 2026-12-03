@@ -231,3 +231,28 @@ textarea {
     transform: none;
   }
 }
+
+/* Theme switch: the new theme grows in a circle from the button (see js/ui/theme.js). */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Photos are slightly softened in dark mode so they don't glare. */
+.menu-card__media img,
+.hero__photo img,
+.collage img,
+.photo-band img,
+.item-dialog__media img {
+  filter: var(--c-photo-filter);
+}
+
+/* Smooth colour change for things that don't get the circular reveal. */
+body,
+.card,
+.menu-card,
+.app-header,
+.sheet__panel {
+  transition: background-color var(--dur-3) var(--ease-standard), color var(--dur-3) var(--ease-standard);
+}

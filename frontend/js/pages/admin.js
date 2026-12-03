@@ -11,6 +11,7 @@ import { logoSvg } from "../ui/logo.js";
 import { enableRipples } from "../ui/ripple.js";
 import { toast, toastError } from "../ui/toast.js";
 import { showErrors, validateLocally, withLoading } from "../ui/forms.js";
+import { wireThemeToggle } from "../ui/theme.js";
 
 /**
  * Staff dashboard. Each section is a "view" object with { id, label, icon, render(container) }.
@@ -40,6 +41,7 @@ let badgeTimer;
 let currentViewId = null;
 
 enableRipples(".btn, .icon-btn, .chip, .rail__item");
+wireThemeToggle(document.querySelector("[data-login-theme]"));
 document.querySelectorAll("[data-logo]").forEach((el) => (el.innerHTML = logoSvg));
 
 // API errors anywhere in the dashboard end up here.
@@ -106,8 +108,10 @@ function renderRail() {
         <span class="badge" data-badge="${v.id}" hidden>0</span></span>${v.label}</button>`,
     ).join("")}
     <span class="rail__spacer"></span>
+    <button class="rail__item" type="button" data-theme-toggle><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></span>Theme</button>
     <button class="rail__item" type="button" data-signout><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">logout</span></span>Sign out</button>`;
 
+  wireThemeToggle(els.rail.querySelector("[data-theme-toggle]"));
   els.rail.addEventListener("click", (event) => {
     const item = event.target.closest("[data-view]");
     if (item) location.hash = item.dataset.view;
