@@ -45,7 +45,7 @@ public record MenuItemRequest : IValidatableObject
     public bool IsFeatured { get; init; }
     public bool IsVegan { get; init; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Choose a category.")]
+    [Range(1, int.MaxValue, ErrorMessageResourceType = typeof(BuiltInMessages), ErrorMessageResourceName = nameof(BuiltInMessages.ChooseCategory))]
     public int CategoryId { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

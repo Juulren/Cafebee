@@ -191,6 +191,57 @@ public static class Messages
             "Use no máximo 2 casas decimais no preço.",
             "Utilisez au maximum 2 décimales pour le prix."),
 
+        // .NET's built-in validation (Validation/BuiltInMessages.cs). {0} is the field name, unused here.
+        ["This field is required."] = T(
+            "Este campo es obligatorio.",
+            "Este campo é obrigatório.",
+            "Ce champ est obligatoire."),
+        ["Enter a value from {1} to {2}."] = T(
+            "Escribe un valor del {1} al {2}.",
+            "Digite um valor de {1} a {2}.",
+            "Saisissez une valeur de {1} à {2}."),
+        ["Enter a value of at least {1}."] = T(
+            "Escribe un valor de al menos {1}.",
+            "Digite um valor de pelo menos {1}.",
+            "Saisissez une valeur d'au moins {1}."),
+        ["Use at most {1} characters."] = T(
+            "Usa como máximo {1} caracteres.",
+            "Use no máximo {1} caracteres.",
+            "Utilisez au maximum {1} caractères."),
+        ["Use between {2} and {1} characters."] = T(
+            "Usa entre {2} y {1} caracteres.",
+            "Use entre {2} e {1} caracteres.",
+            "Utilisez entre {2} et {1} caractères."),
+        ["Choose one of the allowed values."] = T(
+            "Elige uno de los valores permitidos.",
+            "Escolha um dos valores permitidos.",
+            "Choisissez l'une des valeurs autorisées."),
+        ["Choose a category."] = T(
+            "Elige una categoría.",
+            "Escolha uma categoria.",
+            "Choisissez une catégorie."),
+        ["Choose an item from the menu."] = T(
+            "Elige un producto del menú.",
+            "Escolha um item do cardápio.",
+            "Choisissez un article de la carte."),
+        ["Enter a valid value."] = T(
+            "Escribe un valor válido.",
+            "Digite um valor válido.",
+            "Saisissez une valeur valide."),
+        ["Enter a number."] = T(
+            "Escribe un número.",
+            "Digite um número.",
+            "Saisissez un nombre."),
+        ["Send the details in the request body."] = T(
+            "Envía los datos en el cuerpo de la solicitud.",
+            "Envie os dados no corpo da solicitação.",
+            "Envoyez les données dans le corps de la requête."),
+        ["One or more validation errors occurred."] = T(
+            "Revisa los datos marcados.",
+            "Verifique os dados destacados.",
+            "Vérifiez les champs signalés."),
+        ["Bad Request"] = T("Solicitud incorrecta", "Solicitação inválida", "Requête incorrecte"),
+
         // Error titles
         ["Not found"] = T("No encontrado", "Não encontrado", "Introuvable"),
         ["Request not allowed"] = T("Solicitud no permitida", "Solicitação não permitida", "Demande refusée"),
