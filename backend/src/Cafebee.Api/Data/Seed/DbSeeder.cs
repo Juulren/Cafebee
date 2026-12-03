@@ -11,8 +11,7 @@ namespace Cafebee.Api.Data.Seed;
 /// </summary>
 public static class DbSeeder
 {
-    private static string Photo(string id) =>
-        $"https://images.unsplash.com/photo-{id}?auto=format&fit=crop&w=800&q=80";
+    private static string Photo(string id) => MenuAdditions.PhotoUrl(id);
 
     public static async Task SeedAsync(CafebeeDbContext db)
     {
@@ -70,6 +69,12 @@ public static class DbSeeder
             Item(desserts, "Funfetti Celebration Cake", 6.00m, "1621303837174-89787a7d4729", 480, "Vanilla confetti sponge with strawberry buttercream."),
             Item(desserts, "Chocolate Truffles", 7.00m, "1549007994-cb92caebd54b", 360, "A box of six hand-rolled truffles dusted with cocoa.")
         );
+
+        // Items added later (issue #18). Shared with the AddMoreMenuItems migration for existing databases.
+        var categoriesByName = new[] { coffee, tea, cold, breakfast, bakery, desserts }.ToDictionary(c => c.Name);
+        db.MenuItems.AddRange(MenuAdditions.Items.Select(a =>
+            Item(categoriesByName[a.Category], a.Name, a.Price, a.PhotoId, a.Calories, a.Description,
+                 featured: a.Featured, vegan: a.Vegan)));
 
         db.Reviews.AddRange(
             new Review { AuthorName = "Sofía R.", Rating = 5, IsApproved = true, Comment = "The Honey Bee Latte is my new favourite. Cozy place, friendly staff, and the croissants are still warm in the morning." },

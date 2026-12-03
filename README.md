@@ -258,7 +258,7 @@ A request goes **Controller → Service → Repository → DbContext → databas
 
 The database is created on startup, migrations are applied automatically, and an empty database is filled with:
 
-- 6 categories and 30 menu items (with stock photos)
+- 6 categories and 48 menu items (with stock photos)
 - 6 reviews, 3 orders, 3 bookings and 2 contact messages, so the dashboard has something to show
 
 ### Tables
@@ -296,12 +296,12 @@ After editing an entity:
 cd backend
 dotnet tool restore
 # SQLite (your PC)
-dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --context CafebeeDbContext --output-dir Data/Migrations
+dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --context Cafebee.Api.Data.CafebeeDbContext --output-dir Data/Migrations
 # PostgreSQL (online)
-dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --context PostgresCafebeeDbContext --output-dir Data/Migrations/Postgres
+dotnet ef migrations add <MigrationName> --project src/Cafebee.Api --context Cafebee.Api.Data.PostgresCafebeeDbContext --output-dir Data/Migrations/Postgres
 ```
 
-Add both, so your PC and the live site stay in sync. The next start applies them.
+Add both, so your PC and the live site stay in sync. Use the full context names: the short name `CafebeeDbContext` also matches the PostgreSQL context. Migration names must be unique, so give the PostgreSQL one a `Postgres` suffix. The next start applies them.
 
 ---
 
