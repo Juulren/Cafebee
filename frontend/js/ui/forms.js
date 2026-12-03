@@ -1,5 +1,8 @@
 import { ApiError } from "../core/http.js";
 import { t } from "../i18n/i18n.js";
+import { validateForm } from "./validation.js";
+
+export { enableLiveValidation } from "./validation.js";
 
 /** Reads a form into a plain object. Numbers stay numbers when the input is type="number". */
 export function readForm(form) {
@@ -21,6 +24,7 @@ export function readForm(form) {
 
 export function clearErrors(form) {
   form.querySelectorAll(".field.has-error").forEach((field) => field.classList.remove("has-error"));
+  form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
   const alert = form.querySelector(".form-alert");
   if (alert) alert.hidden = true;
 }
@@ -56,22 +60,10 @@ export function showErrors(form, error) {
   form.querySelector(".has-error .field__input")?.focus();
 }
 
-/** Uses the browser's built-in validation first, showing our own error style. */
+/** Checks every field before sending (see js/ui/validation.js for the rules). */
 export function validateLocally(form) {
   clearErrors(form);
-  let firstInvalid = null;
-  for (const el of form.elements) {
-    if (!el.willValidate || el.checkValidity()) continue;
-    const field = el.closest(".field");
-    if (field) {
-      field.classList.add("has-error");
-      const slot = field.querySelector(".field__error");
-      if (slot) slot.textContent = el.dataset.error ? t(el.dataset.error) : el.validationMessage;
-    }
-    firstInvalid ??= el;
-  }
-  firstInvalid?.focus();
-  return !firstInvalid;
+  return validateForm(form);
 }
 
 /** Shows a spinner on the submit button while an async action runs. */

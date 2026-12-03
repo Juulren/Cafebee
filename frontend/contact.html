@@ -55,12 +55,12 @@
           <form class="form-grid" data-contact-form novalidate>
             <div class="form-grid form-grid--2">
               <div class="field">
-                <input class="field__input" id="c-name" name="name" placeholder=" " required minlength="2" maxlength="80" autocomplete="name" data-error="Tell us your name.">
+                <input class="field__input" id="c-name" name="name" placeholder=" " required minlength="2" maxlength="80" data-rule="name" autocomplete="name" data-error="Tell us your name.">
                 <label class="field__label" for="c-name">Name</label>
                 <span class="field__error"></span>
               </div>
               <div class="field">
-                <input class="field__input" id="c-email" name="email" type="email" placeholder=" " required maxlength="120" autocomplete="email" data-error="Enter a valid email address.">
+                <input class="field__input" id="c-email" name="email" type="email" placeholder=" " required maxlength="120" data-rule="email" inputmode="email" autocomplete="email" data-error="Enter a valid email address.">
                 <label class="field__label" for="c-email">Email</label>
                 <span class="field__error"></span>
               </div>
@@ -96,7 +96,7 @@
               <span class="field__error"></span>
             </fieldset>
             <div class="field">
-              <input class="field__input" id="r-name" name="authorName" placeholder=" " required minlength="2" maxlength="80" data-error="Tell us your name.">
+              <input class="field__input" id="r-name" name="authorName" placeholder=" " required minlength="2" maxlength="80" data-rule="name" data-error="Tell us your name.">
               <label class="field__label" for="r-name">Your name</label>
               <span class="field__hint">We'll show it like "Ana T."</span>
               <span class="field__error"></span>

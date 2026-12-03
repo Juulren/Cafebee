@@ -26,12 +26,12 @@ export function initCartSheet() {
         <p class="muted">${t("We'll call your name when it's ready. Pay at the counter.")}</p>
         <div class="form-grid">
           <div class="field">
-            <input class="field__input" id="co-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" autocomplete="name" data-error="Tell us your name.">
+            <input class="field__input" id="co-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" data-rule="name" autocomplete="name" data-error="Tell us your name.">
             <label class="field__label" for="co-name">${t("Your name")}</label>
             <span class="field__error"></span>
           </div>
           <div class="field">
-            <input class="field__input" id="co-phone" name="customerPhone" type="tel" placeholder=" " required maxlength="30" autocomplete="tel" data-error="We need a phone number in case something changes.">
+            <input class="field__input" id="co-phone" name="customerPhone" type="tel" placeholder=" " required maxlength="30" data-rule="phone" inputmode="tel" autocomplete="tel" data-error="We need a phone number in case something changes.">
             <label class="field__label" for="co-phone">${t("Phone")}</label>
             <span class="field__error"></span>
           </div>
@@ -40,7 +40,7 @@ export function initCartSheet() {
             <label><input type="radio" name="type" value="DineIn"><span><span class="material-symbols-rounded" aria-hidden="true">table_restaurant</span>${t("Dine in")}</span></label>
           </div>
           <div class="field" data-table-field hidden>
-            <input class="field__input" id="co-table" name="tableNumber" type="number" min="1" max="50" placeholder=" " data-error="Enter a table number from 1 to 50.">
+            <input class="field__input" id="co-table" name="tableNumber" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder=" " data-error="Enter a table number from 1 to 50.">
             <label class="field__label" for="co-table">${t("Table number")}</label>
             <span class="field__hint">${t("It's on the little bee sign on your table.")}</span>
             <span class="field__error"></span>

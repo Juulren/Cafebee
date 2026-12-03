@@ -8,7 +8,7 @@ import { t } from "../../i18n/i18n.js";
 
 const FIELDS = [
   { name: "name", label: "Name (English)", required: true, minLength: 2, maxLength: 60 },
-  { name: "icon", label: "Icon", maxLength: 50, hint: "A Material Symbols name, e.g. coffee, cake, eco" },
+  { name: "icon", label: "Icon", maxLength: 50, rule: "icon", hint: "A Material Symbols name, e.g. coffee, cake, eco" },
   { name: "sortOrder", label: "Position", type: "number", min: 0, max: 999, hint: "Lower numbers show first" },
   { name: "description", label: "Description (English)", type: "textarea", maxLength: 250 },
 ];

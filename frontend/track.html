@@ -48,7 +48,7 @@
       <div class="card card--pad track-card reveal">
         <form class="form-grid" data-track-form novalidate style="grid-template-columns:1fr auto;align-items:start">
           <div class="field">
-            <input class="field__input" id="track-code" name="code" placeholder=" " required minlength="8" maxlength="8"
+            <input class="field__input" id="track-code" name="code" placeholder=" " required minlength="8" maxlength="20" data-rule="code" autocapitalize="characters" spellcheck="false"
               autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em;font-weight:800" data-error="Codes have 8 letters and numbers.">
             <label class="field__label" for="track-code">Tracking code</label>
             <span class="field__error"></span>

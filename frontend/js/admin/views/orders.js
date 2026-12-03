@@ -112,8 +112,8 @@ async function onAction(event, order, refresh) {
     const saved = await openFormDialog({
       title: t("Edit order {code}", { code: order.trackingCode }),
       fields: [
-        { name: "customerName", label: "Customer name", required: true, minLength: 2, maxLength: 80 },
-        { name: "customerPhone", label: "Phone", type: "tel", required: true, maxLength: 30 },
+        { name: "customerName", label: "Customer name", required: true, minLength: 2, maxLength: 80, rule: "name" },
+        { name: "customerPhone", label: "Phone", type: "tel", required: true, maxLength: 30, rule: "phone" },
         { name: "type", label: "Type", type: "select", options: [{ value: "TakeAway", label: "Take away" }, { value: "DineIn", label: "Dine in" }] },
         { name: "tableNumber", label: "Table", type: "number", min: 1, max: 50, required: true, showWhen: { field: "type", equals: "DineIn" } },
         { name: "notes", label: "Notes", type: "textarea", maxLength: 300 },
