@@ -18,15 +18,23 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 # Kerberos library that the PostgreSQL driver looks for (avoids a noisy startup error).
-RUN apt-get update     && apt-get install -y --no-install-recommends libgssapi-krb5-2     && rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Writable folder for the SQLite fallback (used only when no PostgreSQL connection string is set).
+# The app runs as a non-root user, who can't write anywhere else in /app.
+RUN mkdir -p /app/data && chown "$APP_UID" /app/data
 
 COPY --from=build /app/publish ./
 COPY frontend/ ./frontend/
 
 # Render sends traffic to port 10000 by default.
+# On Render, ConnectionStrings__Cafebee is replaced by the Neon PostgreSQL URL.
 ENV ASPNETCORE_HTTP_PORTS=10000 \
     ASPNETCORE_ENVIRONMENT=Production \
-    Frontend__Path=/app/frontend
+    Frontend__Path=/app/frontend \
+    ConnectionStrings__Cafebee="Data Source=/app/data/cafebee.db"
 EXPOSE 10000
 
 # Run as the non-root user that the .NET images provide.
