@@ -14,6 +14,12 @@ public class MenuItem : BaseEntity
     public bool IsFeatured { get; set; }
     public bool IsVegan { get; set; }
 
+    /// <summary>
+    /// Name and description in other languages, keyed by language code ("es", "pt", "fr").
+    /// Name and Description above are the English originals.
+    /// </summary>
+    public Dictionary<string, LocalizedText> Translations { get; set; } = new();
+
     public int CategoryId { get; set; }
     public Category? Category { get; set; }
 }

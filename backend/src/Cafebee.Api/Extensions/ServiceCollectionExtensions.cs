@@ -64,7 +64,7 @@ public static class ServiceCollectionExtensions
         services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy =>
             policy.WithOrigins(origins)
                   .AllowAnyMethod()
-                  .WithHeaders("Content-Type", AdminOptions.HeaderName)));
+                  .WithHeaders("Content-Type", "Accept-Language", AdminOptions.HeaderName)));
 
         return services;
     }

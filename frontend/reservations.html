@@ -9,6 +9,11 @@
     // Sets the theme before the page is drawn, so there's no flash. See js/ui/theme.js.
     document.documentElement.dataset.theme = localStorage.getItem("cafebee.theme") ||
       (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    // Hide the page for a moment while it's translated, so English text doesn't flash (js/i18n/i18n.js).
+    if ((localStorage.getItem("cafebee.lang") || navigator.language || "en").slice(0, 2) !== "en") {
+      document.documentElement.classList.add("i18n-pending");
+      setTimeout(() => document.documentElement.classList.remove("i18n-pending"), 1500);
+    }
   </script>
   <meta name="theme-color" content="#fff8f1">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -119,7 +124,7 @@
             <h3><span class="material-symbols-rounded" aria-hidden="true">info</span>Good to know</h3>
             <ul>
               <li>We take bookings every day from 08:00 to 19:00.</li>
-              <li>Up to 12 guests online. For bigger groups or private events, <a href="contact.html">write to us</a>.</li>
+              <li data-i18n-html>Up to 12 guests online. For bigger groups or private events, <a href="contact.html">write to us</a>.</li>
               <li>We'll confirm your booking by phone or email.</li>
               <li>Walk-ins are always welcome. Half of our tables are kept free.</li>
             </ul>

@@ -1,24 +1,26 @@
 import { CAFE } from "../config.js";
+import { locale } from "../i18n/i18n.js";
 
-const money = new Intl.NumberFormat(CAFE.locale, { style: "currency", currency: CAFE.currency });
+// "narrowSymbol" shows "$3.50" in every language instead of "US$" or "USD".
+const money = new Intl.NumberFormat(locale, { style: "currency", currency: CAFE.currency, currencyDisplay: "narrowSymbol" });
 
 export const formatMoney = (value) => money.format(value ?? 0);
 
 /** "2026-12-20" -> "Sunday, December 20" */
 export function formatDate(isoDate, options = { weekday: "long", month: "long", day: "numeric" }) {
   const [y, m, d] = isoDate.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(CAFE.locale, options);
+  return new Date(y, m - 1, d).toLocaleDateString(locale, options);
 }
 
 /** "14:30:00" -> "2:30 PM" */
 export function formatTime(time) {
   const [h, m] = time.split(":").map(Number);
-  return new Date(2000, 0, 1, h, m).toLocaleTimeString(CAFE.locale, { hour: "numeric", minute: "2-digit" });
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 }
 
 /** ISO timestamp -> "Dec 3, 9:41 AM" */
 export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString(CAFE.locale, {
+  return new Date(iso).toLocaleString(locale, {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -29,7 +31,7 @@ export function formatDateTime(iso) {
 /** "2 minutes ago", "3 days ago" */
 export function timeAgo(iso) {
   const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(CAFE.locale, { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const units = [
     ["year", 31536000],
     ["month", 2592000],
@@ -41,7 +43,7 @@ export function timeAgo(iso) {
   for (const [unit, size] of units) {
     if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
   }
-  return "just now";
+  return rtf.format(0, "minute");
 }
 
 /** Local date as "YYYY-MM-DD" (for <input type="date">). */
@@ -67,3 +69,9 @@ export const initials = (name) =>
     .slice(0, 2)
     .map((part) => part[0].toUpperCase())
     .join("");
+
+/** Weekday name in the visitor's language. 0 = Sunday. */
+export function weekdayName(day) {
+  // 2026-11-29 was a Sunday.
+  return new Date(2026, 10, 29 + day).toLocaleDateString(locale, { weekday: "long" });
+}

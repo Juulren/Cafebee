@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.Exceptions;
 using Cafebee.Api.Models.Enums;
 
@@ -18,7 +19,7 @@ public class Reservation : BaseEntity
     public void Confirm()
     {
         if (Status == ReservationStatus.Cancelled)
-            throw new BusinessRuleException("A cancelled reservation cannot be confirmed.");
+            throw new BusinessRuleException(Messages.Get("A cancelled reservation cannot be confirmed."));
         Status = ReservationStatus.Confirmed;
     }
 
@@ -31,7 +32,7 @@ public class Reservation : BaseEntity
             case ReservationStatus.Confirmed: Confirm(); break;
             case ReservationStatus.Cancelled: Cancel(); break;
             case ReservationStatus.Pending when Status != ReservationStatus.Pending:
-                throw new BusinessRuleException("A reservation cannot go back to Pending.");
+                throw new BusinessRuleException(Messages.Get("A reservation cannot go back to Pending."));
         }
     }
 }

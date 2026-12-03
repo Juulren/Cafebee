@@ -1,4 +1,5 @@
 using Cafebee.Api.Extensions;
+using Cafebee.Api.Localization;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,18 @@ builder.Services
 var app = builder.Build();
 
 await app.InitializeDatabaseAsync();
+
+// The request's language comes from ?lang=es or the Accept-Language header the website sends.
+// It runs first so that error responses are translated too.
+app.UseRequestLocalization(options =>
+{
+    options.SetDefaultCulture(Language.Default)
+        .AddSupportedCultures(Language.Supported)
+        .AddSupportedUICultures(Language.Supported);
+    options.ApplyCurrentCultureToResponseHeaders = true; // Content-Language: es
+    options.RequestCultureProviders.Insert(0,
+        new Microsoft.AspNetCore.Localization.QueryStringRequestCultureProvider { QueryStringKey = "lang", UIQueryStringKey = "lang" });
+});
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

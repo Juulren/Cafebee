@@ -12,6 +12,7 @@ Cafebee is a full-stack website for a neighbourhood café. Customers browse an i
 - **Frontend:** HTML, CSS and plain JavaScript (ES modules), Material-style design with pastel colours and animations
 - **Database:** SQLite on your PC (nothing to install); PostgreSQL on [Neon](https://neon.tech) online
 - **Hosting:** [Render](https://render.com) runs the website and API from one Docker container, so it works with your PC off
+- **Languages:** English, Español, Português and Français, plus light and dark mode
 
 ---
 
@@ -26,9 +27,10 @@ Cafebee is a full-stack website for a neighbourhood café. Customers browse an i
 7. [Database](#database)
 8. [API reference](#api-reference)
 9. [Tests](#tests)
-10. [Configuration](#configuration)
-11. [How we work on GitHub](#how-we-work-on-github)
-12. [Credits](#credits)
+10. [Languages](#languages)
+11. [Configuration](#configuration)
+12. [How we work on GitHub](#how-we-work-on-github)
+13. [Credits](#credits)
 
 ---
 
@@ -310,6 +312,7 @@ Add both, so your PC and the live site stay in sync. Use the full context names:
 
 Base URL: `http://localhost:5080`. Open **http://localhost:5080/docs** to try everything from the browser.
 🔒 = staff only: send the header `X-Admin-Key: <your key>`.
+Every endpoint answers in the language of the `Accept-Language` header (or `?lang=es`): English, Spanish, Portuguese or French.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -386,6 +389,27 @@ dotnet test
 The tests use their own temporary database and never touch `cafebee.db`.
 
 GitHub Actions runs them on every push and pull request, then builds the Docker image and runs [`.github/scripts/smoke-test.sh`](.github/scripts/smoke-test.sh) against it twice: once with SQLite and once with a real PostgreSQL.
+
+---
+
+## Languages
+
+The website and the staff dashboard work in **English, Español, Português and Français**. Pick one with the language button in the header (or in the menu on phones, or in the dashboard rail). The first visit uses the browser's language, and the choice is remembered.
+
+| What | How it's translated |
+|---|---|
+| Interface text | `frontend/js/i18n/es.js`, `pt.js`, `fr.js`. The English text is the key, so `t("Book a table")` returns `"Reservar mesa"` in Spanish |
+| Menu items and categories | Stored in the database (`Translations` column, JSON) and returned by the API in the language the browser asks for (`Accept-Language` header or `?lang=es`). Staff can edit them in the item and category forms |
+| Error messages from the API | `backend/src/Cafebee.Api/Localization/Messages.cs` |
+| Dates, times, prices, weekdays | Formatted by the browser for the language (`Intl`) |
+
+Check that every string is translated (CI runs this too):
+
+```bash
+node tools/i18n-check.mjs
+```
+
+**Add a language:** copy `frontend/js/i18n/es.js` to e.g. `de.js` and translate the values, add it to `LANGUAGES` in `frontend/js/i18n/i18n.js`, add the code to `Language.Supported` in `backend/src/Cafebee.Api/Localization/Language.cs`, and add translations in `Messages.cs` and in the menu (dashboard or `Data/Seed/MenuTranslations.cs`).
 
 ---
 

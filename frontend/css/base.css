@@ -256,3 +256,8 @@ body,
 .sheet__panel {
   transition: background-color var(--dur-3) var(--ease-standard), color var(--dur-3) var(--ease-standard);
 }
+
+/* While the page is being translated (at most a fraction of a second). */
+.i18n-pending body {
+  visibility: hidden;
+}

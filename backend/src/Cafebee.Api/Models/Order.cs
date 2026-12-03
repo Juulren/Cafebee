@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.Exceptions;
 using Cafebee.Api.Models.Enums;
 
@@ -32,14 +33,14 @@ public class Order : BaseEntity
     public void AddItem(MenuItem menuItem, int quantity)
     {
         if (!menuItem.IsAvailable)
-            throw new BusinessRuleException($"'{menuItem.Name}' is sold out right now.");
+            throw new BusinessRuleException(Messages.Get("'{0}' is sold out right now.", menuItem.LocalizedName()));
         if (quantity is < 1 or > 20)
-            throw new BusinessRuleException("Quantity must be between 1 and 20.");
+            throw new BusinessRuleException(Messages.Get("Quantity must be between 1 and 20."));
 
         var existing = Items.FirstOrDefault(i => i.MenuItemId == menuItem.Id);
         var wanted = quantity + (existing?.Quantity ?? 0);
         if (wanted > menuItem.Stock)
-            throw new BusinessRuleException(StockMessage(menuItem.Name, menuItem.Stock));
+            throw new BusinessRuleException(StockMessage(menuItem.LocalizedName(), menuItem.Stock));
 
         if (existing is not null)
         {
@@ -71,7 +72,7 @@ public class Order : BaseEntity
     {
         if (next == Status) return;
         if (!CanChangeTo(next))
-            throw new BusinessRuleException($"An order cannot go from {Status} to {next}.");
+            throw new BusinessRuleException(Messages.Get("An order cannot go from {0} to {1}.", Messages.Status(Status), Messages.Status(next)));
         Status = next;
     }
 
@@ -80,6 +81,6 @@ public class Order : BaseEntity
     private void RecalculateTotal() => Total = Items.Sum(i => i.Subtotal);
 
     public static string StockMessage(string itemName, int left) => left <= 0
-        ? $"'{itemName}' is sold out right now."
-        : $"Only {left} '{itemName}' left. Please lower the quantity.";
+        ? Messages.Get("'{0}' is sold out right now.", itemName)
+        : Messages.Get("Only {0} '{1}' left. Please lower the quantity.", left, itemName);
 }

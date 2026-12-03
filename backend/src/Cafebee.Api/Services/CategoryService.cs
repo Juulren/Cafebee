@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.DTOs;
 using Cafebee.Api.Exceptions;
 using Cafebee.Api.Mappings;
@@ -46,7 +47,7 @@ public class CategoryService(ICategoryRepository categories) : ICategoryService
     {
         var category = await categories.GetByIdAsync(id, ct) ?? throw new NotFoundException("Category", id);
         if (await categories.HasMenuItemsAsync(id, ct))
-            throw new ConflictException($"'{category.Name}' still has menu items. Move or delete them first.");
+            throw new ConflictException(Messages.Get("'{0}' still has menu items. Move or delete them first.", category.Name));
 
         categories.Remove(category);
         await categories.SaveChangesAsync(ct);
@@ -55,6 +56,6 @@ public class CategoryService(ICategoryRepository categories) : ICategoryService
     private async Task EnsureUniqueNameAsync(string name, int? excludeId, CancellationToken ct)
     {
         if (await categories.NameExistsAsync(name.Trim(), excludeId, ct))
-            throw new ConflictException($"A category called '{name.Trim()}' already exists.");
+            throw new ConflictException(Messages.Get("A category called '{0}' already exists.", name.Trim()));
     }
 }

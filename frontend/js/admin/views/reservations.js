@@ -3,6 +3,7 @@ import { escapeHtml, formatDate, formatTime, toIsoDate } from "../../core/format
 import { openFormDialog } from "../formDialog.js";
 import { confirmDialog } from "../../ui/dialog.js";
 import { toast } from "../../ui/toast.js";
+import { t } from "../../i18n/i18n.js";
 
 const FILTERS = ["Upcoming", "Pending", "Confirmed", "Cancelled", "All"];
 let filter = "Upcoming";
@@ -19,9 +20,9 @@ const FIELDS = [
 
 export const reservationsView = {
   id: "reservations",
-  label: "Bookings",
+  label: t("Bookings"),
   icon: "event_seat",
-  primaryAction: { label: "New booking", icon: "add", run: (refresh) => editReservation(null, refresh) },
+  primaryAction: { label: t("New booking"), icon: "add", run: (refresh) => editReservation(null, refresh) },
 
   async render(container) {
     const all = await adminApi.reservations.list();
@@ -34,16 +35,16 @@ export const reservationsView = {
 
     container.innerHTML = `
       <div class="panel-toolbar">
-        <div class="chip-row" role="toolbar" aria-label="Filter bookings">
-          ${FILTERS.map((f) => `<button class="chip" type="button" data-filter="${f}" aria-pressed="${f === filter}">${f}</button>`).join("")}
+        <div class="chip-row" role="toolbar" aria-label="${t("Filter bookings")}">
+          ${FILTERS.map((f) => `<button class="chip" type="button" data-filter="${f}" aria-pressed="${f === filter}">${t(f)}</button>`).join("")}
         </div>
       </div>
       ${
         visible.length
           ? `<div class="table-wrap"><table class="data-table">
-          <thead><tr><th>When</th><th>Guest</th><th class="num">Guests</th><th>Notes</th><th>Status</th><th class="actions">Actions</th></tr></thead>
+          <thead><tr><th>${t("When")}</th><th>${t("Guest")}</th><th class="num">${t("Guests")}</th><th>${t("Notes")}</th><th>${t("Status")}</th><th class="actions">${t("Actions")}</th></tr></thead>
           <tbody>${visible.map(row).join("")}</tbody></table></div>`
-          : `<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">event_available</span><h3>No bookings here</h3></div>`
+          : `<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">event_available</span><h3>${t("No bookings here")}</h3></div>`
       }`;
 
     const refresh = () => this.render(container);
@@ -65,16 +66,16 @@ export const reservationsView = {
 function row(r, i) {
   return `
     <tr data-id="${r.id}" style="--i:${i}">
-      <td data-label="When"><div class="cell-title">${formatDate(r.date, { weekday: "short", month: "short", day: "numeric" })}</div><div class="cell-sub">${formatTime(r.time)}</div></td>
-      <td data-label="Guest"><div class="cell-title">${escapeHtml(r.customerName)}</div><div class="cell-sub">${escapeHtml(r.phone)} · ${escapeHtml(r.email)}</div></td>
-      <td data-label="Guests" class="num">${r.partySize}</td>
-      <td data-label="Notes" class="cell-sub" style="max-width:220px">${escapeHtml(r.notes ?? "—")}</td>
-      <td data-label="Status"><span class="pill status-pill" data-status="${r.status}">${r.status}</span><div class="cell-sub">${escapeHtml(r.code)}</div></td>
+      <td data-label="${t("When")}"><div class="cell-title">${formatDate(r.date, { weekday: "short", month: "short", day: "numeric" })}</div><div class="cell-sub">${formatTime(r.time)}</div></td>
+      <td data-label="${t("Guest")}"><div class="cell-title">${escapeHtml(r.customerName)}</div><div class="cell-sub">${escapeHtml(r.phone)} · ${escapeHtml(r.email)}</div></td>
+      <td data-label="${t("Guests")}" class="num">${r.partySize}</td>
+      <td data-label="${t("Notes")}" class="cell-sub" style="max-width:220px">${escapeHtml(r.notes ?? "—")}</td>
+      <td data-label="${t("Status")}"><span class="pill status-pill" data-status="${r.status}">${t(r.status)}</span><div class="cell-sub">${escapeHtml(r.code)}</div></td>
       <td class="actions">
-        ${r.status === "Pending" ? `<button class="btn btn--sm btn--primary" type="button" data-action="confirm">Confirm</button>` : ""}
-        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit booking" title="Edit"><span class="material-symbols-rounded" aria-hidden="true">edit</span></button>
-        ${r.status !== "Cancelled" ? `<button class="icon-btn icon-btn--sm" type="button" data-action="cancel" aria-label="Cancel booking" title="Cancel"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span></button>` : ""}
-        <button class="icon-btn icon-btn--sm" type="button" data-action="delete" aria-label="Delete booking" title="Delete"><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>
+        ${r.status === "Pending" ? `<button class="btn btn--sm btn--primary" type="button" data-action="confirm">${t("Confirm")}</button>` : ""}
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="${t("Edit booking")}" title="${t("Edit")}"><span class="material-symbols-rounded" aria-hidden="true">edit</span></button>
+        ${r.status !== "Cancelled" ? `<button class="icon-btn icon-btn--sm" type="button" data-action="cancel" aria-label="${t("Cancel booking")}" title="${t("Cancel")}"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span></button>` : ""}
+        <button class="icon-btn icon-btn--sm" type="button" data-action="delete" aria-label="${t("Delete booking")}" title="${t("Delete")}"><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>
       </td>
     </tr>`;
 }
@@ -82,19 +83,19 @@ function row(r, i) {
 async function onAction(action, r, refresh) {
   if (action === "confirm") {
     await adminApi.reservations.setStatus(r.id, "Confirmed");
-    toast(`Booking for ${r.customerName} confirmed`, { icon: "event_available" });
+    toast(t("Booking for {name} confirmed", { name: r.customerName }), { icon: "event_available" });
   } else if (action === "cancel") {
-    const ok = await confirmDialog({ title: "Cancel this booking?", message: `${r.customerName}, ${r.partySize} guests on ${formatDate(r.date)} at ${formatTime(r.time)}.`, confirmLabel: "Cancel booking", danger: true, icon: "event_busy" });
+    const ok = await confirmDialog({ title: t("Cancel this booking?"), message: t("{name}, {count} guests on {date} at {time}.", { name: r.customerName, count: r.partySize, date: formatDate(r.date), time: formatTime(r.time) }), confirmLabel: t("Cancel booking"), danger: true, icon: "event_busy" });
     if (!ok) return;
     await adminApi.reservations.setStatus(r.id, "Cancelled");
-    toast("Booking cancelled", { icon: "event_busy" });
+    toast(t("Booking cancelled"), { icon: "event_busy" });
   } else if (action === "edit") {
     return editReservation(r, refresh);
   } else if (action === "delete") {
-    const ok = await confirmDialog({ title: "Delete this booking?", message: "This can't be undone.", confirmLabel: "Delete", danger: true, icon: "delete" });
+    const ok = await confirmDialog({ title: t("Delete this booking?"), message: t("This can't be undone."), confirmLabel: t("Delete"), danger: true, icon: "delete" });
     if (!ok) return;
     await adminApi.reservations.remove(r.id);
-    toast("Booking deleted", { icon: "delete" });
+    toast(t("Booking deleted"), { icon: "delete" });
   }
   refresh();
 }
@@ -102,11 +103,11 @@ async function onAction(action, r, refresh) {
 async function editReservation(r, refresh) {
   const values = r ? { ...r, time: r.time.slice(0, 5) } : { date: toIsoDate(), time: "10:00", partySize: 2 };
   const saved = await openFormDialog({
-    title: r ? `Edit booking ${r.code}` : "New booking",
+    title: r ? t("Edit booking {code}", { code: r.code }) : t("New booking"),
     icon: r ? "edit_calendar" : "calendar_add_on",
     fields: FIELDS,
     values,
-    submitLabel: r ? "Save" : "Create booking",
+    submitLabel: r ? t("Save") : t("Create booking"),
     onSubmit: (v) => (r ? adminApi.reservations.update(r.id, v) : adminApi.reservations.create(v)),
   });
   if (saved) {

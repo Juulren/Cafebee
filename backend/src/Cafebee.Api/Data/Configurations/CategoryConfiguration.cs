@@ -12,6 +12,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.HasIndex(c => c.Name).IsUnique();
         builder.Property(c => c.Description).HasMaxLength(250);
         builder.Property(c => c.Icon).HasMaxLength(50);
+        builder.Property(c => c.Translations).StoredAsJson();
 
         builder.HasMany(c => c.MenuItems)
                .WithOne(m => m.Category)

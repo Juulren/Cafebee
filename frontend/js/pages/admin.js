@@ -12,6 +12,8 @@ import { enableRipples } from "../ui/ripple.js";
 import { toast, toastError } from "../ui/toast.js";
 import { showErrors, validateLocally, withLoading } from "../ui/forms.js";
 import { wireThemeToggle } from "../ui/theme.js";
+import { wireLanguageMenu } from "../ui/languageMenu.js";
+import { t } from "../i18n/i18n.js";
 
 /**
  * Staff dashboard. Each section is a "view" object with { id, label, icon, render(container) }.
@@ -42,6 +44,7 @@ let currentViewId = null;
 
 enableRipples(".btn, .icon-btn, .chip, .rail__item");
 wireThemeToggle(document.querySelector("[data-login-theme]"));
+wireLanguageMenu(document.querySelector("[data-login-lang]"));
 document.querySelectorAll("[data-logo]").forEach((el) => (el.innerHTML = logoSvg));
 
 // API errors anywhere in the dashboard end up here.
@@ -74,9 +77,9 @@ els.login.querySelector("form").addEventListener("submit", (event) => {
       session.save(key);
       form.reset();
       showApp();
-      toast("Welcome back!", { icon: "waving_hand" });
+      toast(t("Welcome back!"), { icon: "waving_hand" });
     } catch (error) {
-      if (error.status === 401) error.message = "That key isn't right. Check appsettings.Development.json.";
+      if (error.status === 401) error.message = t("That key isn't right. Please check it and try again.");
       showErrors(form, error);
     }
   });
@@ -101,17 +104,19 @@ function showApp() {
 
 function renderRail() {
   els.rail.innerHTML = `
-    <a href="index.html" title="Open the website" aria-label="Open the website" data-logo>${logoSvg}</a>
+    <a href="index.html" title="${t("Open the website")}" aria-label="${t("Open the website")}" data-logo>${logoSvg}</a>
     ${VIEWS.map(
       (v) => `<button class="rail__item" type="button" data-view="${v.id}">
         <span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">${v.icon}</span>
         <span class="badge" data-badge="${v.id}" hidden>0</span></span>${v.label}</button>`,
     ).join("")}
     <span class="rail__spacer"></span>
-    <button class="rail__item" type="button" data-theme-toggle><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></span>Theme</button>
-    <button class="rail__item" type="button" data-signout><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">logout</span></span>Sign out</button>`;
+    <button class="rail__item" type="button" data-rail-lang><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">translate</span></span><span data-lang-code data-i18n-skip>EN</span></button>
+    <button class="rail__item" type="button" data-theme-toggle><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></span>${t("Theme")}</button>
+    <button class="rail__item" type="button" data-signout><span class="rail__icon"><span class="material-symbols-rounded" aria-hidden="true">logout</span></span>${t("Sign out")}</button>`;
 
   wireThemeToggle(els.rail.querySelector("[data-theme-toggle]"));
+  wireLanguageMenu(els.rail.querySelector("[data-rail-lang]"), { placement: matchMedia("(max-width: 760px)").matches ? "above" : "side" });
   els.rail.addEventListener("click", (event) => {
     const item = event.target.closest("[data-view]");
     if (item) location.hash = item.dataset.view;
@@ -132,16 +137,16 @@ async function route() {
   els.rail.querySelectorAll("[data-view]").forEach((item) => item.removeAttribute("aria-current"));
   els.rail.querySelector(`[data-view="${view.id}"]`)?.setAttribute("aria-current", "page");
   els.title.textContent = view.label;
-  document.title = `${view.label} · Cafebee admin`;
+  document.title = `${view.label} · ${t("Cafebee staff")}`;
 
   const refresh = () => loadView(view);
   els.actions.innerHTML = `
-    <button class="btn btn--tonal" type="button" data-refresh><span class="material-symbols-rounded" aria-hidden="true">refresh</span><span>Refresh</span></button>
+    <button class="btn btn--tonal" type="button" data-refresh><span class="material-symbols-rounded" aria-hidden="true">refresh</span><span>${t("Refresh")}</span></button>
     ${view.primaryAction ? `<button class="btn btn--primary" type="button" data-primary><span class="material-symbols-rounded" aria-hidden="true">${view.primaryAction.icon}</span><span>${view.primaryAction.label}</span></button>` : ""}`;
   els.actions.querySelector("[data-refresh]").onclick = refresh;
   if (view.primaryAction) els.actions.querySelector("[data-primary]").onclick = () => view.primaryAction.run(refresh);
 
-  els.content.innerHTML = `<div style="display:grid;place-items:center;padding:80px"><div class="spinner" role="status" aria-label="Loading"></div></div>`;
+  els.content.innerHTML = `<div style="display:grid;place-items:center;padding:80px"><div class="spinner" role="status" aria-label="${t("Loading")}"></div></div>`;
   await loadView(view);
 }
 
@@ -157,7 +162,7 @@ async function loadView(view) {
   } catch (error) {
     handleError(error);
     els.content.innerHTML = `<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
-      <h3>Couldn't load ${view.label.toLowerCase()}</h3><p>${error.message ?? ""}</p></div>`;
+      <h3>${t("Couldn't load {section}", { section: view.label.toLowerCase() })}</h3><p>${error.message ?? ""}</p></div>`;
   }
   if (view.refreshEvery && currentViewId === view.id) {
     refreshTimer = setTimeout(() => {
@@ -185,7 +190,7 @@ async function refreshBadges() {
 
 function handleError(error) {
   if (error instanceof ApiError && error.status === 401) {
-    toast("Your session ended. Please sign in again.", { type: "error" });
+    toast(t("Your session ended. Please sign in again."), { type: "error" });
     signOut();
     return;
   }

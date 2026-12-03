@@ -1,3 +1,5 @@
+import { t } from "../i18n/i18n.js";
+
 /**
  * Light / dark theme.
  * The inline script in each page's <head> sets data-theme before the page is drawn (no flash).
@@ -14,7 +16,7 @@ export function wireThemeToggle(button) {
   const sync = () => {
     const dark = currentTheme() === "dark";
     button.querySelector(".material-symbols-rounded").textContent = dark ? "light_mode" : "dark_mode";
-    button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    button.setAttribute("aria-label", dark ? t("Switch to light mode") : t("Switch to dark mode"));
     button.title = button.getAttribute("aria-label");
     button.setAttribute("aria-pressed", String(dark));
   };

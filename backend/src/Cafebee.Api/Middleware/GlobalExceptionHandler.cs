@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +15,10 @@ public class GlobalExceptionHandler(IProblemDetailsService problemDetails, ILogg
     {
         var (status, title) = exception switch
         {
-            NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
-            BusinessRuleException => (StatusCodes.Status400BadRequest, "Request not allowed"),
-            ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
-            _ => (StatusCodes.Status500InternalServerError, "Something went wrong")
+            NotFoundException => (StatusCodes.Status404NotFound, Messages.Get("Not found")),
+            BusinessRuleException => (StatusCodes.Status400BadRequest, Messages.Get("Request not allowed")),
+            ConflictException => (StatusCodes.Status409Conflict, Messages.Get("Conflict")),
+            _ => (StatusCodes.Status500InternalServerError, Messages.Get("Something went wrong"))
         };
 
         if (status == StatusCodes.Status500InternalServerError)
@@ -34,7 +35,7 @@ public class GlobalExceptionHandler(IProblemDetailsService problemDetails, ILogg
                 Title = title,
                 // Never leak internal error details to the client.
                 Detail = status == StatusCodes.Status500InternalServerError
-                    ? "An unexpected error occurred. Please try again."
+                    ? Messages.Get("An unexpected error occurred. Please try again.")
                     : exception.Message
             }
         });

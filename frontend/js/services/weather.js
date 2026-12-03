@@ -1,3 +1,5 @@
+import { t } from "../i18n/i18n.js";
+
 /**
  * Current weather from Open-Meteo (free, no API key): https://open-meteo.com
  */
@@ -21,13 +23,13 @@ export async function getCurrentWeather({ latitude, longitude }) {
   const { current } = await response.json();
   const code = CODES.find((c) => current.weather_code <= c.max) ?? CODES.at(-1);
   const icon = !current.is_day && code.icon === "sunny" ? "clear_night" : code.icon;
-  return { temperature: Math.round(current.temperature_2m), label: code.label, icon };
+  return { temperature: Math.round(current.temperature_2m), label: t(code.label), icon, rainy: /rain|drizzle|shower|thunder/i.test(code.label) };
 }
 
 /** What should you order in this weather? Returns a menu item name. */
-export function drinkForWeather(temperature, label) {
-  if (temperature >= 24) return { name: "Iced Caramel Coffee", reason: "It's warm out, so cool down with" };
-  if (/rain|drizzle|shower|thunder/i.test(label)) return { name: "Chai Tea Latte", reason: "Rainy day? Warm up with a" };
-  if (temperature <= 15) return { name: "Mocha", reason: "Chilly today, perfect for a" };
-  return { name: "Honey Bee Latte", reason: "Lovely weather for our signature" };
+export function drinkForWeather(temperature, rainy) {
+  if (temperature >= 24) return { name: "Iced Caramel Coffee", reason: t("It's warm out, so cool down with") };
+  if (rainy) return { name: "Chai Tea Latte", reason: t("Rainy day? Warm up with a") };
+  if (temperature <= 15) return { name: "Mocha", reason: t("Chilly today, perfect for a") };
+  return { name: "Honey Bee Latte", reason: t("Lovely weather for our signature") };
 }

@@ -4,12 +4,13 @@ import { describeStock } from "../core/stockFeed.js";
 import { openItemDialog, refreshItemDialog } from "./itemDialog.js";
 import { toast } from "./toast.js";
 import { openCart } from "./cartSheet.js";
+import { t } from "../i18n/i18n.js";
 
 /** HTML for one menu item card. Every value from the API is escaped. */
 export function renderMenuCard(item, index = 0) {
   const tags = [
-    item.isFeatured ? `<span class="pill pill--honey"><span class="material-symbols-rounded icon-filled" aria-hidden="true">star</span>Bestseller</span>` : "",
-    item.isVegan ? `<span class="pill pill--mint"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Vegan</span>` : "",
+    item.isFeatured ? `<span class="pill pill--honey"><span class="material-symbols-rounded icon-filled" aria-hidden="true">star</span>${t("Bestseller")}</span>` : "",
+    item.isVegan ? `<span class="pill pill--mint"><span class="material-symbols-rounded" aria-hidden="true">eco</span>${t("Vegan")}</span>` : "",
   ].join("");
 
   return `
@@ -17,7 +18,7 @@ export function renderMenuCard(item, index = 0) {
       <div class="menu-card__media">
         <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" width="400" height="300">
         <div class="menu-card__tags">${tags}</div>
-        ${item.isAvailable ? "" : `<span class="sold-out-label">Sold out today</span>`}
+        ${item.isAvailable ? "" : `<span class="sold-out-label">${t("Sold out today")}</span>`}
       </div>
       <div class="menu-card__body">
         <h3 class="menu-card__title"><button type="button" data-action="details">${escapeHtml(item.name)}</button></h3>
@@ -26,7 +27,7 @@ export function renderMenuCard(item, index = 0) {
         <div class="menu-card__footer">
           <span class="price">${formatMoney(item.price)}</span>
           <button class="icon-btn menu-card__add" type="button" data-action="add"
-            aria-label="Add ${escapeHtml(item.name)} to your order" ${item.isAvailable ? "" : "disabled"}>
+            aria-label="${t("Add {name} to your order", { name: escapeHtml(item.name) })}" ${item.isAvailable ? "" : "disabled"}>
             <span class="material-symbols-rounded" aria-hidden="true">add</span>
           </button>
         </div>
@@ -74,17 +75,17 @@ export function addToCart(item, quantity, sourceImage) {
   if (room <= 0) {
     toast(
       item.stock === 1
-        ? `The last ${item.name} is already in your order.`
-        : `You already have all ${item.stock} ${item.name} we have left.`,
+        ? t("The last {name} is already in your order.", { name: item.name })
+        : t("You already have all {count} {name} we have left.", { count: item.stock, name: item.name }),
       { type: "error" },
     );
     return;
   }
   const adding = Math.min(quantity, room);
   flyToCart(sourceImage, () => cart.add(item, adding));
-  toast(adding < quantity ? `Only ${adding} more ${item.name} available, added ${adding}` : `${adding} × ${item.name} added`, {
+  toast(adding < quantity ? t("Only {count} more {name} available, added {count}", { count: adding, name: item.name }) : t("{count} × {name} added", { count: adding, name: item.name }), {
     icon: "shopping_bag",
-    action: { label: "View order", onClick: () => openCart() },
+    action: { label: t("View order"), onClick: () => openCart() },
   });
 }
 
@@ -121,7 +122,7 @@ function updateCardStock(card, item) {
   const media = card.querySelector(".menu-card__media");
   let label = media.querySelector(".sold-out-label");
   if (!item.isAvailable && !label) {
-    media.insertAdjacentHTML("beforeend", `<span class="sold-out-label sold-out-label--stamp">Sold out today</span>`);
+    media.insertAdjacentHTML("beforeend", `<span class="sold-out-label sold-out-label--stamp">${t("Sold out today")}</span>`);
   } else if (item.isAvailable && label) {
     label.remove();
   }
