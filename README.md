@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/Juulren/Cafebee/actions/workflows/ci.yml/badge.svg)](https://github.com/Juulren/Cafebee/actions/workflows/ci.yml)
 
+**🌐 Live site: https://cafebee-ovqj.onrender.com** · [Menu](https://cafebee-ovqj.onrender.com/menu.html) · [Book a table](https://cafebee-ovqj.onrender.com/reservations.html) · [Staff dashboard](https://cafebee-ovqj.onrender.com/admin.html) · [API reference](https://cafebee-ovqj.onrender.com/docs)
+
+> Free hosting: if nobody has visited for 15 minutes, the first page takes about a minute to wake up.
+
 Cafebee is a full-stack website for a neighbourhood café. Customers browse an interactive menu, order ahead, track their order, book a table and leave reviews. Staff manage everything from an admin dashboard.
 
 - **Backend:** C# / ASP.NET Core 10 REST API, MVC + SOLID, Entity Framework Core
@@ -134,7 +138,7 @@ The app picks the database from its connection string: a SQLite file on your PC,
 2. Click **New → Blueprint**, connect your GitHub account and choose the **Cafebee** repository.
 3. Render reads [`render.yaml`](render.yaml) and shows one service, `cafebee`. When it asks for **`ConnectionStrings__Cafebee`**, paste the Neon connection string.
 4. Click **Deploy Blueprint**. The first build takes about 5 minutes.
-5. Your site's address is at the top of the service page, for example `https://cafebee.onrender.com`.
+5. Your site's address is at the top of the service page. Ours is https://cafebee-ovqj.onrender.com.
 
 ### 3. Sign in as staff
 Render creates a random staff key. In Render open **cafebee → Environment**, reveal **`Admin__ApiKey`**, and use it on `/admin.html`. You can replace it with your own value there.
