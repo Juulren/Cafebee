@@ -2,12 +2,12 @@
  * Site-wide settings. Change the café details here.
  */
 
-// When the site is served by the API (http://localhost:5080) calls go to the same origin.
-// When it is opened with a separate static server (e.g. VS Code Live Server on :5500), calls go to the API.
-const API_PORT = 5080;
-const servedByApi = location.port === String(API_PORT);
+// Normally the API serves the website, so calls go to the same origin (works on any port).
+// When the site is opened with VS Code Live Server (:5500), calls go to the API on :5080.
+const LIVE_SERVER_PORTS = ["5500"];
+const API_DEV_URL = "http://localhost:5080";
 
-export const API_BASE_URL = servedByApi ? "" : `http://localhost:${API_PORT}`;
+export const API_BASE_URL = LIVE_SERVER_PORTS.includes(location.port) ? API_DEV_URL : "";
 
 export const CAFE = {
   name: "Cafebee",
