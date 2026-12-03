@@ -5,6 +5,7 @@ namespace Cafebee.Api.Models;
 
 public class Reservation : BaseEntity
 {
+    public string Code { get; private set; } = ReferenceCode.New();
     public string CustomerName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;

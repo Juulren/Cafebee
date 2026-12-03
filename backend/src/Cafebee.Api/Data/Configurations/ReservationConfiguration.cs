@@ -14,5 +14,7 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         builder.Property(r => r.Notes).HasMaxLength(300);
         builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
         builder.HasIndex(r => r.Date);
+        builder.Property(r => r.Code).HasMaxLength(ReferenceCode.Length).IsRequired();
+        builder.HasIndex(r => r.Code).IsUnique();
     }
 }
