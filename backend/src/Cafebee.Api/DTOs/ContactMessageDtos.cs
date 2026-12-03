@@ -1,3 +1,4 @@
+using Cafebee.Api.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace Cafebee.Api.DTOs;
@@ -6,16 +7,16 @@ public record ContactMessageDto(int Id, string Name, string Email, string Subjec
 
 public record ContactMessageRequest
 {
-    [Required, StringLength(80, MinimumLength = 2)]
+    [Required, PersonName]
     public string Name { get; init; } = string.Empty;
 
-    [Required, EmailAddress, StringLength(120)]
+    [Required, StrictEmail]
     public string Email { get; init; } = string.Empty;
 
-    [Required, StringLength(120, MinimumLength = 3)]
+    [Required, TrimmedLength(3, 120)]
     public string Subject { get; init; } = string.Empty;
 
-    [Required, StringLength(2000, MinimumLength = 10)]
+    [Required, TrimmedLength(10, 2000)]
     public string Message { get; init; } = string.Empty;
 }
 

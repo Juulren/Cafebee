@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using Cafebee.Api.DTOs;
@@ -19,7 +20,7 @@ public class MenuItemsController(IMenuItemService service, IStockNotifier stockN
     /// <summary>Lists menu items. Filter by category, search text, featured or availability.</summary>
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<MenuItemDto>>> GetAll(
-        [FromQuery] int? categoryId, [FromQuery] string? search,
+        [FromQuery] int? categoryId, [FromQuery, StringLength(100)] string? search,
         [FromQuery] bool? featured, [FromQuery] bool? available, CancellationToken ct) =>
         Ok(await service.GetAllAsync(new MenuItemFilter(categoryId, search, featured, available), ct));
 

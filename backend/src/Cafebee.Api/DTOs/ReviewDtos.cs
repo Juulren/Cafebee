@@ -1,3 +1,4 @@
+using Cafebee.Api.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace Cafebee.Api.DTOs;
@@ -8,13 +9,13 @@ public record ReviewSummaryDto(double AverageRating, int TotalReviews);
 
 public record CreateReviewRequest
 {
-    [Required, StringLength(80, MinimumLength = 2)]
+    [Required, PersonName]
     public string AuthorName { get; init; } = string.Empty;
 
     [Range(1, 5)]
     public int Rating { get; init; }
 
-    [Required, StringLength(500, MinimumLength = 10)]
+    [Required, TrimmedLength(10, 500)]
     public string Comment { get; init; } = string.Empty;
 }
 

@@ -129,6 +129,68 @@ public static class Messages
         ["Cancelled"] = T("Cancelado", "Cancelado", "Annulée"),
         ["Confirmed"] = T("Confirmada", "Confirmada", "Confirmée"),
 
+        // Field validation (Validation/ValidationAttributes.cs and request DTOs)
+        ["Use letters only (spaces, apostrophes, dots and hyphens are fine)."] = T(
+            "Usa solo letras (se permiten espacios, apóstrofos, puntos y guiones).",
+            "Use apenas letras (espaços, apóstrofos, pontos e hífens são permitidos).",
+            "Utilisez uniquement des lettres (espaces, apostrophes, points et traits d'union autorisés)."),
+        ["Enter a valid phone number (7 to 15 digits)."] = T(
+            "Escribe un teléfono válido (de 7 a 15 dígitos).",
+            "Digite um telefone válido (de 7 a 15 dígitos).",
+            "Saisissez un numéro de téléphone valide (7 à 15 chiffres)."),
+        ["Enter a valid email address."] = T(
+            "Escribe un correo válido.",
+            "Digite um e-mail válido.",
+            "Saisissez une adresse e-mail valide."),
+        ["Paste a valid image URL (starting with http or https)."] = T(
+            "Pega una URL de imagen válida (que empiece con http o https).",
+            "Cole uma URL de imagem válida (começando com http ou https).",
+            "Collez une URL d'image valide (commençant par http ou https)."),
+        ["Use lowercase letters, numbers and underscores."] = T(
+            "Usa minúsculas, números y guiones bajos.",
+            "Use letras minúsculas, números e sublinhados.",
+            "Utilisez des minuscules, des chiffres et des tirets bas."),
+        ["Write between {0} and {1} characters."] = T(
+            "Escribe entre {0} y {1} caracteres.",
+            "Escreva entre {0} e {1} caracteres.",
+            "Écrivez entre {0} et {1} caractères."),
+        ["Write at most {1} characters."] = T(
+            "Escribe como máximo {1} caracteres.",
+            "Escreva no máximo {1} caracteres.",
+            "Écrivez au maximum {1} caractères."),
+        ["Dine-in orders need a table number."] = T(
+            "Los pedidos para comer aquí necesitan un número de mesa.",
+            "Pedidos para comer aqui precisam de um número de mesa.",
+            "Les commandes sur place ont besoin d'un numéro de table."),
+        ["Add at least one item to the order."] = T(
+            "Agrega al menos un producto al pedido.",
+            "Adicione pelo menos um item ao pedido.",
+            "Ajoutez au moins un article à la commande."),
+        ["An order can have at most {0} different items."] = T(
+            "Un pedido puede tener como máximo {0} productos distintos.",
+            "Um pedido pode ter no máximo {0} itens diferentes.",
+            "Une commande peut contenir au maximum {0} articles différents."),
+        ["We take bookings for 1 to 12 guests. For bigger groups, please contact us."] = T(
+            "Aceptamos reservaciones de 1 a 12 personas. Para grupos más grandes, contáctanos.",
+            "Aceitamos reservas de 1 a 12 pessoas. Para grupos maiores, fale com a gente.",
+            "Nous acceptons les réservations de 1 à 12 personnes. Pour les groupes plus nombreux, contactez-nous."),
+        ["'{0}' isn't a supported language."] = T(
+            "«{0}» no es un idioma disponible.",
+            "«{0}» não é um idioma disponível.",
+            "« {0} » n'est pas une langue prise en charge."),
+        ["Names can be at most {0} characters."] = T(
+            "Los nombres pueden tener como máximo {0} caracteres.",
+            "Os nomes podem ter no máximo {0} caracteres.",
+            "Les noms peuvent contenir au maximum {0} caractères."),
+        ["Descriptions can be at most {0} characters."] = T(
+            "Las descripciones pueden tener como máximo {0} caracteres.",
+            "As descrições podem ter no máximo {0} caracteres.",
+            "Les descriptions peuvent contenir au maximum {0} caractères."),
+        ["Use at most 2 decimals for the price."] = T(
+            "Usa como máximo 2 decimales en el precio.",
+            "Use no máximo 2 casas decimais no preço.",
+            "Utilisez au maximum 2 décimales pour le prix."),
+
         // Error titles
         ["Not found"] = T("No encontrado", "Não encontrado", "Introuvable"),
         ["Request not allowed"] = T("Solicitud no permitida", "Solicitação não permitida", "Demande refusée"),
