@@ -510,3 +510,26 @@
   flex-wrap: wrap;
   gap: var(--space-4) var(--space-5);
 }
+
+/* Low stock list on the overview */
+.low-stock-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.low-stock-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed var(--c-line);
+  font-weight: 700;
+}
+
+.low-stock-list li:last-child {
+  border-bottom: 0;
+}

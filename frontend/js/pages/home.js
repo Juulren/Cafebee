@@ -3,7 +3,8 @@ import { menuApi, reviewsApi } from "../core/api.js";
 import { escapeHtml, initials, timeAgo } from "../core/format.js";
 import { openStatus } from "../core/hours.js";
 import { initLayout } from "../ui/layout.js";
-import { renderMenuCard, renderSkeletonCards, wireMenuCards } from "../ui/menuCard.js";
+import { renderMenuCard, renderSkeletonCards, wireMenuCards, applyStockToCards } from "../ui/menuCard.js";
+import { onStockChange } from "../core/stockFeed.js";
 import { animateCounters } from "../ui/reveal.js";
 import { beeSvg } from "../ui/logo.js";
 import { getCurrentWeather, drinkForWeather } from "../services/weather.js";
@@ -61,6 +62,7 @@ async function loadFeatured() {
     const byId = new Map(items.map((i) => [i.id, i]));
     grid.innerHTML = items.map(renderMenuCard).join("");
     wireMenuCards(grid, (id) => byId.get(id));
+    onStockChange((changes) => applyStockToCards(grid, byId, changes));
   } catch (error) {
     grid.innerHTML = errorState(error);
   }

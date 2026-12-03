@@ -1,7 +1,8 @@
 import { categoriesApi, menuApi } from "../core/api.js";
 import { escapeHtml } from "../core/format.js";
 import { initLayout } from "../ui/layout.js";
-import { renderMenuCard, renderSkeletonCards, wireMenuCards } from "../ui/menuCard.js";
+import { renderMenuCard, renderSkeletonCards, wireMenuCards, applyStockToCards } from "../ui/menuCard.js";
+import { onStockChange, onStockStatus } from "../core/stockFeed.js";
 import { openItemDialog } from "../ui/itemDialog.js";
 
 initLayout({ page: "menu" });
@@ -40,6 +41,11 @@ async function load() {
     render(false);
     wireMenuCards(els.menu, (id) => itemsById.get(id));
     openLinkedItem();
+    onStockChange((changes) => {
+      const changed = applyStockToCards(els.menu, itemsById, changes);
+      // A sold-out item can disappear from "vegan only"-style filters later; for now just refresh counts.
+      if (changed.length) els.status.textContent = changed.map((i) => `${i.name}: ${i.isAvailable ? `${i.stock} left` : "sold out"}`).join(", ");
+    });
   } catch (error) {
     els.menu.innerHTML = `<div class="empty-state">
       <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
@@ -166,4 +172,12 @@ els.menu.addEventListener("click", (event) => {
   els.vegan.checked = false;
   renderChips();
   render();
+});
+
+// "Live" badge next to the search box: shows the stock connection is up.
+const live = document.querySelector("[data-live]");
+onStockStatus((status) => {
+  live.dataset.status = status;
+  live.querySelector("[data-live-text]").textContent =
+    status === "live" ? "Live stock" : status === "reconnecting" ? "Reconnecting…" : "Connecting…";
 });
