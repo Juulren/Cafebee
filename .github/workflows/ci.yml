@@ -28,6 +28,10 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
 
+      - name: Check translations
+        working-directory: .
+        run: node tools/i18n-check.mjs
+
   # Builds the same Docker image Render deploys and checks it really starts,
   # first with SQLite, then against a real PostgreSQL (like Neon in production).
   docker:
