@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track your order · Cafebee</title>
+  <meta name="description" content="Follow your Cafebee order with your tracking code.">
+  <meta name="theme-color" content="#fff8f1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&family=Nunito:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/track.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-header" data-layout="header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="blob blob--lavender" style="width:360px;height:360px;top:-140px;right:-60px"></div>
+      <div class="blob blob--honey" style="width:260px;height:260px;top:-60px;left:-100px;animation-delay:-6s"></div>
+      <div class="container">
+        <span class="eyebrow reveal">Live order status</span>
+        <h1 class="reveal">Track your order</h1>
+        <p class="lead reveal" style="margin:0">Enter the 8-character code you got when you ordered. This page refreshes on its own.</p>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom:var(--space-9)">
+      <div class="card card--pad track-card reveal">
+        <form class="form-grid" data-track-form novalidate style="grid-template-columns:1fr auto;align-items:start">
+          <div class="field">
+            <input class="field__input" id="track-code" name="code" placeholder=" " required minlength="8" maxlength="8"
+              autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em;font-weight:800" data-error="Codes have 8 letters and numbers.">
+            <label class="field__label" for="track-code">Tracking code</label>
+            <span class="field__error"></span>
+          </div>
+          <button class="btn btn--primary btn--lg" type="submit"><span class="material-symbols-rounded" aria-hidden="true">search</span><span>Track</span></button>
+          <div class="form-alert" hidden style="grid-column:1/-1"><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
+        </form>
+        <div data-track-result aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" data-layout="footer"></footer>
+</body>
+</html>

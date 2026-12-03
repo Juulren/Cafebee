@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a table · Cafebee</title>
+  <meta name="description" content="Reserve a table at Cafebee for brunch, coffee or a celebration.">
+  <meta name="theme-color" content="#fff8f1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&family=Nunito:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/reservations.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-header" data-layout="header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="blob blob--blush" style="width:380px;height:380px;top:-150px;right:-80px"></div>
+      <div class="blob blob--sky" style="width:260px;height:260px;top:-40px;left:-120px;animation-delay:-5s"></div>
+      <div class="container">
+        <span class="eyebrow reveal">Brunch, birthdays & coffee dates</span>
+        <h1 class="reveal">Book a table</h1>
+        <p class="lead reveal" style="margin:0">We'll hold your table for 15 minutes. You'll get a booking code to check or cancel your reservation at any time.</p>
+      </div>
+    </section>
+
+    <section class="container" style="padding-bottom:var(--space-9)">
+      <div class="photo-band reveal" style="margin-bottom:var(--space-6)"><img data-photo="terrace" alt="Café terrace with tables on a sunny street" loading="lazy"></div>
+
+      <div class="split">
+        <div class="card card--pad reveal">
+          <div data-booking-step="form">
+            <h2 style="font-size:var(--fs-2xl)">Your reservation</h2>
+            <form class="form-grid" data-booking-form novalidate>
+              <div class="form-grid form-grid--2">
+                <div class="field">
+                  <input class="field__input" id="res-date" name="date" type="date" required data-error="Pick a day.">
+                  <label class="field__label" for="res-date">Date</label>
+                  <span class="field__error"></span>
+                </div>
+                <div class="field">
+                  <select class="field__input" id="res-time" name="time" required data-error="Pick a time."></select>
+                  <label class="field__label" for="res-time">Time</label>
+                  <span class="field__error"></span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="party-picker">
+                  <span>Guests</span>
+                  <div class="qty">
+                    <button class="icon-btn icon-btn--sm" type="button" data-party="-1" aria-label="Fewer guests"><span class="material-symbols-rounded" aria-hidden="true">remove</span></button>
+                    <span class="qty__value" data-party-value aria-live="polite">2</span>
+                    <button class="icon-btn icon-btn--sm" type="button" data-party="1" aria-label="More guests"><span class="material-symbols-rounded" aria-hidden="true">add</span></button>
+                  </div>
+                </div>
+                <input type="hidden" name="partySize" value="2">
+                <span class="field__error"></span>
+              </div>
+              <div class="form-grid form-grid--2">
+                <div class="field">
+                  <input class="field__input" id="res-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" autocomplete="name" data-error="Tell us your name.">
+                  <label class="field__label" for="res-name">Full name</label>
+                  <span class="field__error"></span>
+                </div>
+                <div class="field">
+                  <input class="field__input" id="res-phone" name="phone" type="tel" placeholder=" " required maxlength="30" autocomplete="tel" data-error="We need a phone number.">
+                  <label class="field__label" for="res-phone">Phone</label>
+                  <span class="field__error"></span>
+                </div>
+              </div>
+              <div class="field">
+                <input class="field__input" id="res-email" name="email" type="email" placeholder=" " required maxlength="120" autocomplete="email" data-error="Enter a valid email address.">
+                <label class="field__label" for="res-email">Email</label>
+                <span class="field__error"></span>
+              </div>
+              <div class="field">
+                <textarea class="field__input" id="res-notes" name="notes" placeholder=" " maxlength="300"></textarea>
+                <label class="field__label" for="res-notes">Anything we should know? (birthday, high chair, allergies)</label>
+                <span class="field__error"></span>
+              </div>
+              <div class="form-alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
+              <button class="btn btn--primary btn--lg btn--block" type="submit"><span class="material-symbols-rounded" aria-hidden="true">event_available</span><span>Request booking</span></button>
+            </form>
+          </div>
+          <div data-booking-step="done" hidden></div>
+        </div>
+
+        <aside>
+          <div class="info-card reveal" style="background:var(--c-honey-soft);color:var(--c-on-honey)">
+            <h3><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>Already booked?</h3>
+            <p style="margin-bottom:var(--space-3)">Check or cancel your reservation with your booking code.</p>
+            <form class="form-grid" data-lookup-form novalidate style="grid-template-columns:1fr auto;align-items:start">
+              <div class="field">
+                <input class="field__input" id="lookup-code" name="code" placeholder=" " required minlength="8" maxlength="8" autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em;font-weight:800" data-error="Codes have 8 letters and numbers.">
+                <label class="field__label" for="lookup-code">Booking code</label>
+                <span class="field__error"></span>
+              </div>
+              <button class="btn btn--primary" type="submit" style="min-height:56px">Find</button>
+              <div class="form-alert" hidden style="grid-column:1/-1"><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
+            </form>
+            <div class="lookup-result" data-lookup-result aria-live="polite"></div>
+          </div>
+          <div class="info-card card reveal">
+            <h3><span class="material-symbols-rounded" aria-hidden="true">info</span>Good to know</h3>
+            <ul>
+              <li>We take bookings every day from 08:00 to 19:00.</li>
+              <li>Up to 12 guests online. For bigger groups or private events, <a href="contact.html">write to us</a>.</li>
+              <li>We'll confirm your booking by phone or email.</li>
+              <li>Walk-ins are always welcome. Half of our tables are kept free.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" data-layout="footer"></footer>
+</body>
+</html>
