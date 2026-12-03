@@ -1,0 +1,240 @@
+import { cart } from "../core/cart.js";
+import { ordersApi } from "../core/api.js";
+import { escapeHtml, formatMoney } from "../core/format.js";
+import { createSheet } from "./sheet.js";
+import { readForm, showErrors, validateLocally, withLoading, clearErrors } from "./forms.js";
+import { toast } from "./toast.js";
+
+export const LAST_ORDER_KEY = "cafebee.lastOrder";
+
+let sheet;
+
+/**
+ * The order panel: review cart → checkout form → confirmation with tracking code.
+ * Places the order through POST /api/orders.
+ */
+export function initCartSheet() {
+  sheet = createSheet({
+    title: `<span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span>Your order`,
+    label: "Your order",
+    body: `
+      <div class="checkout-step" data-step="cart"><div data-cart-lines></div></div>
+
+      <form class="checkout-step" data-step="checkout" novalidate hidden>
+        <p class="muted">We'll call your name when it's ready. Pay at the counter.</p>
+        <div class="form-grid">
+          <div class="field">
+            <input class="field__input" id="co-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" autocomplete="name" data-error="Tell us your name.">
+            <label class="field__label" for="co-name">Your name</label>
+            <span class="field__error"></span>
+          </div>
+          <div class="field">
+            <input class="field__input" id="co-phone" name="customerPhone" type="tel" placeholder=" " required maxlength="30" autocomplete="tel" data-error="We need a phone number in case something changes.">
+            <label class="field__label" for="co-phone">Phone</label>
+            <span class="field__error"></span>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Order type">
+            <label><input type="radio" name="type" value="TakeAway" checked><span><span class="material-symbols-rounded" aria-hidden="true">takeout_dining</span>Take away</span></label>
+            <label><input type="radio" name="type" value="DineIn"><span><span class="material-symbols-rounded" aria-hidden="true">table_restaurant</span>Dine in</span></label>
+          </div>
+          <div class="field" data-table-field hidden>
+            <input class="field__input" id="co-table" name="tableNumber" type="number" min="1" max="50" placeholder=" " data-error="Enter a table number from 1 to 50.">
+            <label class="field__label" for="co-table">Table number</label>
+            <span class="field__hint">It's on the little bee sign on your table.</span>
+            <span class="field__error"></span>
+          </div>
+          <div class="field">
+            <textarea class="field__input" id="co-notes" name="notes" placeholder=" " maxlength="300"></textarea>
+            <label class="field__label" for="co-notes">Notes (oat milk, no sugar…)</label>
+            <span class="field__error"></span>
+          </div>
+          <div class="form-alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
+        </div>
+      </form>
+
+      <div class="checkout-step" data-step="done" hidden></div>`,
+    footer: `<div data-cart-footer></div>`,
+    onToggle: (isOpen) => {
+      document.body.dataset.cartOpen = String(isOpen);
+      document.dispatchEvent(new Event("cart:toggle"));
+      if (!isOpen && currentStep === "done") showStep("cart");
+    },
+  });
+
+  const form = sheet.element.querySelector("form");
+  form.addEventListener("change", (event) => {
+    if (event.target.name === "type") {
+      const dineIn = event.target.value === "DineIn";
+      const tableField = form.querySelector("[data-table-field]");
+      tableField.hidden = !dineIn;
+      form.elements.tableNumber.required = dineIn;
+    }
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    placeOrder();
+  });
+
+  sheet.body.addEventListener("click", onLineAction);
+  sheet.footer.addEventListener("click", onFooterAction);
+
+  cart.addEventListener("change", render);
+  render();
+}
+
+export function openCart(trigger) {
+  if (currentStep === "done") showStep("cart");
+  sheet.open(trigger);
+}
+
+let currentStep = "cart";
+
+function showStep(step) {
+  currentStep = step;
+  sheet.element.querySelectorAll("[data-step]").forEach((el) => (el.hidden = el.dataset.step !== step));
+  render();
+}
+
+function render() {
+  if (currentStep !== "done") renderLines();
+  renderFooter();
+}
+
+function renderLines() {
+  const host = sheet.body.querySelector("[data-cart-lines]");
+  if (cart.isEmpty) {
+    host.innerHTML = `
+      <div class="empty-state">
+        <span class="material-symbols-rounded" aria-hidden="true">local_cafe</span>
+        <h3>Your order is empty</h3>
+        <p>Pick something from the menu. We'll have it ready in minutes.</p>
+        <a class="btn btn--honey" href="menu.html">Browse the menu</a>
+      </div>`;
+    if (currentStep === "checkout") showStep("cart");
+    return;
+  }
+
+  host.innerHTML = cart.lines
+    .map(
+      (line) => `
+      <div class="cart-line" data-id="${line.id}">
+        <img src="${escapeHtml(line.imageUrl)}" alt="" loading="lazy">
+        <div>
+          <p class="cart-line__name">${escapeHtml(line.name)}</p>
+          <span class="cart-line__price">${formatMoney(line.price)} each</span>
+        </div>
+        <div class="cart-line__side">
+          <strong>${formatMoney(line.price * line.quantity)}</strong>
+          <div class="qty">
+            <button class="icon-btn icon-btn--sm" type="button" data-action="dec" aria-label="One less ${escapeHtml(line.name)}">
+              <span class="material-symbols-rounded" aria-hidden="true">${line.quantity === 1 ? "delete" : "remove"}</span>
+            </button>
+            <span class="qty__value" aria-live="polite">${line.quantity}</span>
+            <button class="icon-btn icon-btn--sm" type="button" data-action="inc" aria-label="One more ${escapeHtml(line.name)}">
+              <span class="material-symbols-rounded" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+      </div>`,
+    )
+    .join("");
+}
+
+function renderFooter() {
+  const footer = sheet.footer.querySelector("[data-cart-footer]");
+  sheet.footer.hidden = cart.isEmpty && currentStep !== "done";
+
+  if (currentStep === "cart" && !cart.isEmpty) {
+    footer.innerHTML = `
+      <div class="cart-total"><span>Total</span><span class="price">${formatMoney(cart.total)}</span></div>
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-action="checkout">
+        <span>Checkout</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+      </button>`;
+  } else if (currentStep === "checkout") {
+    footer.innerHTML = `
+      <div class="cart-total"><span>${cart.count} item${cart.count === 1 ? "" : "s"}</span><span class="price">${formatMoney(cart.total)}</span></div>
+      <div style="display:flex;gap:var(--space-2)">
+        <button class="btn btn--outlined" type="button" data-action="back"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span>Back</span></button>
+        <button class="btn btn--primary btn--block" type="button" data-action="place"><span>Place order</span></button>
+      </div>`;
+  } else if (currentStep === "done") {
+    footer.innerHTML = `<button class="btn btn--tonal btn--block" type="button" data-close>Keep browsing</button>`;
+  } else {
+    footer.innerHTML = "";
+  }
+}
+
+function onLineAction(event) {
+  const button = event.target.closest("[data-action]");
+  const line = event.target.closest(".cart-line");
+  if (!button || !line) return;
+  const id = Number(line.dataset.id);
+  const current = cart.lines.find((l) => l.id === id);
+  if (button.dataset.action === "inc") cart.setQuantity(id, current.quantity + 1);
+  if (button.dataset.action === "dec") {
+    if (current.quantity === 1) {
+      cart.remove(id);
+      toast(`${current.name} removed`, {
+        icon: "delete",
+        action: { label: "Undo", onClick: () => cart.add(current, current.quantity) },
+      });
+    } else {
+      cart.setQuantity(id, current.quantity - 1);
+    }
+  }
+}
+
+function onFooterAction(event) {
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (action === "checkout") {
+    showStep("checkout");
+    sheet.element.querySelector("#co-name").focus();
+  }
+  if (action === "back") showStep("cart");
+  if (action === "place") placeOrder();
+}
+
+async function placeOrder() {
+  const form = sheet.element.querySelector("form");
+  if (!validateLocally(form)) return;
+
+  const data = readForm(form);
+  const button = sheet.footer.querySelector('[data-action="place"]');
+
+  await withLoading(button, async () => {
+    try {
+      const order = await ordersApi.place({
+        customerName: data.customerName,
+        customerPhone: data.customerPhone,
+        type: data.type,
+        tableNumber: data.type === "DineIn" ? data.tableNumber : null,
+        notes: data.notes || null,
+        items: cart.toOrderItems(),
+      });
+      localStorage.setItem(LAST_ORDER_KEY, order.trackingCode);
+      cart.clear();
+      form.reset();
+      clearErrors(form);
+      form.querySelector("[data-table-field]").hidden = true;
+      showDone(order);
+    } catch (error) {
+      showErrors(form, error);
+    }
+  });
+}
+
+function showDone(order) {
+  const done = sheet.element.querySelector('[data-step="done"]');
+  done.innerHTML = `
+    <div class="success-box">
+      <span class="check material-symbols-rounded" aria-hidden="true">check</span>
+      <h3 style="margin:0">Thanks, ${escapeHtml(order.customerName.split(" ")[0])}!</h3>
+      <p class="muted" style="margin:0">Your order is in. Show this code at the counter or use it to follow your order.</p>
+      <span class="code">${escapeHtml(order.trackingCode)}</span>
+      <p style="margin:0"><strong>${formatMoney(order.total)}</strong> · ${order.type === "DineIn" ? `Table ${order.tableNumber}` : "Take away"}</p>
+      <a class="btn btn--honey" href="track.html?code=${encodeURIComponent(order.trackingCode)}">
+        <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span><span>Track my order</span>
+      </a>
+    </div>`;
+  showStep("done");
+}

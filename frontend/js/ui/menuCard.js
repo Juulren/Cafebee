@@ -1,0 +1,112 @@
+import { cart } from "../core/cart.js";
+import { escapeHtml, formatMoney } from "../core/format.js";
+import { openItemDialog } from "./itemDialog.js";
+import { toast } from "./toast.js";
+import { openCart } from "./cartSheet.js";
+
+/** HTML for one menu item card. Every value from the API is escaped. */
+export function renderMenuCard(item, index = 0) {
+  const tags = [
+    item.isFeatured ? `<span class="pill pill--honey"><span class="material-symbols-rounded icon-filled" aria-hidden="true">star</span>Bestseller</span>` : "",
+    item.isVegan ? `<span class="pill pill--mint"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Vegan</span>` : "",
+  ].join("");
+
+  return `
+    <article class="menu-card enter${item.isAvailable ? "" : " is-sold-out"}" data-id="${item.id}" style="--i:${index}">
+      <div class="menu-card__media">
+        <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" width="400" height="300">
+        <div class="menu-card__tags">${tags}</div>
+        ${item.isAvailable ? "" : `<span class="sold-out-label">Sold out today</span>`}
+      </div>
+      <div class="menu-card__body">
+        <h3 class="menu-card__title"><button type="button" data-action="details">${escapeHtml(item.name)}</button></h3>
+        <p class="menu-card__desc">${escapeHtml(item.description)}</p>
+        <div class="menu-card__footer">
+          <span class="price">${formatMoney(item.price)}</span>
+          <button class="icon-btn menu-card__add" type="button" data-action="add"
+            aria-label="Add ${escapeHtml(item.name)} to your order" ${item.isAvailable ? "" : "disabled"}>
+            <span class="material-symbols-rounded" aria-hidden="true">add</span>
+          </button>
+        </div>
+      </div>
+    </article>`;
+}
+
+export function renderSkeletonCards(count = 6) {
+  return Array.from(
+    { length: count },
+    () => `
+    <div class="skeleton-card" aria-hidden="true">
+      <div class="skeleton"></div>
+      <div class="skeleton-card__lines">
+        <div class="skeleton skeleton-line" style="width:60%"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line" style="width:35%;height:22px"></div>
+      </div>
+    </div>`,
+  ).join("");
+}
+
+/**
+ * One click handler for a whole grid of cards (event delegation).
+ * getItem(id) returns the menu item for a card.
+ */
+export function wireMenuCards(container, getItem) {
+  container.addEventListener("click", (event) => {
+    const card = event.target.closest(".menu-card");
+    if (!card) return;
+    const item = getItem(Number(card.dataset.id));
+    if (!item) return;
+
+    if (event.target.closest('[data-action="add"]')) {
+      addToCart(item, 1, card.querySelector("img"));
+    } else {
+      openItemDialog(item);
+    }
+  });
+}
+
+export function addToCart(item, quantity, sourceImage) {
+  if (!item.isAvailable) return;
+  flyToCart(sourceImage, () => cart.add(item, quantity));
+  toast(`${quantity} × ${item.name} added`, {
+    icon: "shopping_bag",
+    action: { label: "View order", onClick: () => openCart() },
+  });
+}
+
+/** Animates a copy of the photo flying into the cart button, then runs done(). */
+function flyToCart(image, done) {
+  const target = [...document.querySelectorAll("[data-open-cart]")].find((el) => el.offsetParent !== null && !el.hidden);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!image || !target || reduce || !image.animate) {
+    done();
+    return;
+  }
+
+  const from = image.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const thumb = image.cloneNode();
+  thumb.className = "fly-thumb";
+  thumb.removeAttribute("loading");
+  thumb.style.left = `${from.left + from.width / 2 - 32}px`;
+  thumb.style.top = `${from.top + from.height / 2 - 32}px`;
+  document.body.append(thumb);
+
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+
+  thumb
+    .animate(
+      [
+        { transform: "translate(0, 0) scale(1.4)", opacity: 1 },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(0.9)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0.4 },
+      ],
+      { duration: 750, easing: "cubic-bezier(0.3, 0, 0, 1)" },
+    )
+    .finished.then(() => {
+      thumb.remove();
+      done();
+    });
+}
