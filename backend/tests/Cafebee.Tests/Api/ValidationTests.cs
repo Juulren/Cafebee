@@ -188,4 +188,52 @@ public class ValidationTests(CafebeeApiFactory factory) : IClassFixture<CafebeeA
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Icon", await response.Content.ReadAsStringAsync());
     }
+
+    // .NET's own checks ([Required], [Range]…) and request-reading errors speak the visitor's language too.
+
+    [Theory]
+    [InlineData("en", "This field is required.", "Enter a value from 1 to 20.")]
+    [InlineData("es", "Este campo es obligatorio.", "Escribe un valor del 1 al 20.")]
+    [InlineData("fr", "Ce champ est obligatoire.", "Saisissez une valeur de 1 à 20.")]
+    public async Task BuiltInChecks_AreTranslated(string language, string required, string range)
+    {
+        var order = new { customerName = "Ana Torres", customerPhone = (string?)null, items = new[] { new { menuItemId = 1, quantity = 99 } } };
+
+        var (status, errors) = await PostAsync("/api/orders", order, language);
+
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal(required, Assert.Single(errors["CustomerPhone"]));
+        Assert.Equal(range, Assert.Single(errors["Items[0].Quantity"]));
+    }
+
+    [Fact]
+    public async Task OrderLines_NeedARealMenuItem()
+    {
+        var order = new { customerName = "Ana Torres", customerPhone = "555-0101", items = new[] { new { menuItemId = 0, quantity = 1 } } };
+
+        var (_, errors) = await PostAsync("/api/orders", order, "es");
+
+        Assert.Equal("Elige un producto del menú.", Assert.Single(errors["Items[0].MenuItemId"]));
+    }
+
+    [Theory]
+    [InlineData("""{"customerName":"Ana","partySize":"lots"}""")]   // text where a number goes
+    [InlineData("""{"customerName": """)]                          // broken JSON
+    [InlineData("""{"type":"Teleport"}""")]                          // unknown option
+    public async Task UnreadableRequests_GetAPlainTranslatedMessage(string json)
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("es");
+
+        var response = await client.PostAsync(json.Contains("type") ? "/api/orders" : "/api/reservations",
+            new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("Escribe un valor válido.", body);
+        Assert.Contains("Revisa los datos marcados.", body);              // the error title
+        Assert.DoesNotContain("Cafebee.Api", body);                       // no internal type names
+        Assert.DoesNotContain("LineNumber", body);                        // no parser details
+        Assert.DoesNotContain("\"request\"", body);                       // no "request is required" echo
+    }
 }

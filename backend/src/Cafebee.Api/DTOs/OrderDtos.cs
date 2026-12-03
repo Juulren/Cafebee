@@ -32,7 +32,7 @@ public record OrderTrackingDto(
 
 public record OrderLineRequest
 {
-    [Range(1, int.MaxValue)]
+    [Range(1, int.MaxValue, ErrorMessageResourceType = typeof(BuiltInMessages), ErrorMessageResourceName = nameof(BuiltInMessages.ChooseMenuItem))]
     public int MenuItemId { get; init; }
 
     [Range(1, 20)]

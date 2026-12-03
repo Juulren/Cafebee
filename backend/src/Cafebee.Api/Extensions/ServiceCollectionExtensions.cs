@@ -1,4 +1,7 @@
 using System.Text.Json.Serialization;
+using Cafebee.Api.Localization;
+using Cafebee.Api.Validation;
+using Microsoft.AspNetCore.Mvc;
 using Cafebee.Api.Middleware;
 using Cafebee.Api.Models;
 using Cafebee.Api.Options;
@@ -51,11 +54,34 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddCafebeeWeb(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddRouting(options => options.LowercaseUrls = true);
-        services.AddControllers()
+        services.AddControllers(options =>
+            {
+                // Validation messages in the request's language (Validation/BuiltInMessages.cs)
+                options.ModelMetadataDetailsProviders.Add(new TranslatedValidationMetadataProvider());
+                BuiltInMessages.Configure(options.ModelBindingMessageProvider);
+            })
             .AddJsonOptions(options =>
-                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                // Broken JSON gets "Enter a valid value." instead of the parser's English text and internal type names.
+                options.AllowInputFormatterExceptionMessages = false;
+            });
 
-        services.AddProblemDetails();
+        services.Configure<ApiBehaviorOptions>(options =>
+        {
+            var buildResponse = options.InvalidModelStateResponseFactory;
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                BuiltInMessages.TidyUnreadableBody(context);
+                return buildResponse(context);
+            };
+        });
+
+        // Error titles ("One or more validation errors occurred.") in the request's language too.
+        services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+        {
+            if (context.ProblemDetails.Title is { } title) context.ProblemDetails.Title = Messages.Get(title);
+        });
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddOpenApi();
 
