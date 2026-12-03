@@ -22,7 +22,10 @@ const client = new HttpClient(undefined, () => ({ "X-Admin-Key": session.key ?? 
 export const adminApi = {
   stats: () => client.get("/api/stats"),
   categories: createResource("/api/categories", client),
-  menu: createResource("/api/menuitems", client),
+  menu: {
+    ...createResource("/api/menuitems", client),
+    restock: (id, stock) => client.patch(`/api/menuitems/${id}/stock`, { stock }),
+  },
   orders: {
     ...createResource("/api/orders", client),
     setStatus: (id, status) => client.patch(`/api/orders/${id}/status`, { status }),

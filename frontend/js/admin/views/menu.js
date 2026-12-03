@@ -3,6 +3,19 @@ import { escapeHtml, formatMoney } from "../../core/format.js";
 import { openFormDialog } from "../formDialog.js";
 import { confirmDialog } from "../../ui/dialog.js";
 import { toast } from "../../ui/toast.js";
+import { onStockChange, describeStock } from "../../core/stockFeed.js";
+
+// Live stock: updates whatever stock cells are on screen, without reloading the table.
+onStockChange((changes) => {
+  for (const change of changes) {
+    const row = document.querySelector(`tr[data-stock-row="${change.id}"]`);
+    if (!row) continue;
+    const cell = row.querySelector("[data-stock-cell]");
+    if (cell.dataset.value === `${change.stock}/${change.isAvailable}`) continue;
+    cell.outerHTML = stockCell(change);
+    row.querySelector('[data-toggle="isAvailable"]').checked = change.isAvailable;
+  }
+});
 
 let search = "";
 let categoryId = "";
@@ -33,8 +46,8 @@ export const menuView = {
         </select>
       </div>
       <div class="table-wrap"><table class="data-table">
-        <thead><tr><th></th><th>Item</th><th>Category</th><th class="num">Price</th><th>Available</th><th>Featured</th><th class="actions">Actions</th></tr></thead>
-        <tbody>${visible.map(row).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;padding:32px">No items match.</td></tr>`}</tbody>
+        <thead><tr><th></th><th>Item</th><th>Category</th><th class="num">Price</th><th>Stock</th><th>Available</th><th>Featured</th><th class="actions">Actions</th></tr></thead>
+        <tbody>${visible.map(row).join("") || `<tr><td colspan="8" class="muted" style="text-align:center;padding:32px">No items match.</td></tr>`}</tbody>
       </table></div>`;
 
     const refresh = () => this.render(container);
@@ -68,8 +81,13 @@ export const menuView = {
       const item = items.find((i) => i.id === Number(toggle.closest("tr").dataset.id));
       const field = toggle.dataset.toggle;
       try {
-        await adminApi.menu.update(item.id, toRequest({ ...item, [field]: toggle.checked }));
-        item[field] = toggle.checked;
+        const saved = await adminApi.menu.update(item.id, toRequest({ ...item, [field]: toggle.checked }));
+        Object.assign(item, saved);
+        if (field === "isAvailable" && toggle.checked && !saved.isAvailable) {
+          toggle.checked = false;
+          toast(`${item.name} has no stock. Restock it first.`, { type: "error" });
+          return;
+        }
         toast(field === "isAvailable" ? `${item.name} is ${toggle.checked ? "back on the menu" : "sold out"}` : `${item.name} ${toggle.checked ? "is now featured" : "is no longer featured"}`);
       } catch (error) {
         toggle.checked = !toggle.checked;
@@ -81,15 +99,17 @@ export const menuView = {
 
 function row(item, i) {
   return `
-    <tr data-id="${item.id}" style="--i:${i}">
+    <tr data-id="${item.id}" data-stock-row="${item.id}" style="--i:${i}">
       <td><img class="thumb" src="${escapeHtml(item.imageUrl.replace("w=800", "w=120"))}" alt="" loading="lazy"></td>
       <td data-label="Item"><div class="cell-title">${escapeHtml(item.name)} ${item.isVegan ? `<span class="pill pill--mint">Vegan</span>` : ""}</div>
         <div class="cell-sub" style="max-width:320px">${escapeHtml(item.description)}</div></td>
       <td data-label="Category">${escapeHtml(item.categoryName)}</td>
       <td data-label="Price" class="num"><strong>${formatMoney(item.price)}</strong></td>
+      ${stockCell(item)}
       <td data-label="Available"><label class="switch"><input type="checkbox" data-toggle="isAvailable" ${item.isAvailable ? "checked" : ""} aria-label="${escapeHtml(item.name)} available"></label></td>
       <td data-label="Featured"><label class="switch"><input type="checkbox" data-toggle="isFeatured" ${item.isFeatured ? "checked" : ""} aria-label="${escapeHtml(item.name)} featured"></label></td>
       <td class="actions">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="restock" aria-label="Restock ${escapeHtml(item.name)}" title="Restock"><span class="material-symbols-rounded" aria-hidden="true">inventory</span></button>
         <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit ${escapeHtml(item.name)}" title="Edit"><span class="material-symbols-rounded" aria-hidden="true">edit</span></button>
         <button class="icon-btn icon-btn--sm" type="button" data-action="delete" aria-label="Delete ${escapeHtml(item.name)}" title="Delete"><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>
       </td>
@@ -103,6 +123,7 @@ const toRequest = (i) => ({
   price: Number(i.price),
   imageUrl: i.imageUrl,
   calories: i.calories,
+  stock: Number(i.stock ?? 0),
   isAvailable: i.isAvailable,
   isFeatured: i.isFeatured,
   isVegan: i.isVegan,
@@ -111,6 +132,7 @@ const toRequest = (i) => ({
 
 async function onAction(action, item, refresh, categories) {
   if (action === "edit") return editItem(item, refresh, categories);
+  if (action === "restock") return restockItem(item, refresh);
   if (action === "delete") {
     const ok = await confirmDialog({ title: `Delete ${item.name}?`, message: "It will disappear from the menu. Items that appear in past orders can't be deleted: mark them as unavailable instead.", confirmLabel: "Delete", danger: true, icon: "delete" });
     if (!ok) return;
@@ -130,6 +152,7 @@ async function editItem(item, refresh, categories) {
       { name: "name", label: "Name", required: true, minLength: 2, maxLength: 80 },
       { name: "categoryId", label: "Category", type: "select", required: true, numeric: true, placeholder: "Choose…", options: categories.map((c) => ({ value: c.id, label: c.name })) },
       { name: "price", label: "Price", type: "number", required: true, min: 0.01, max: 999.99, step: 0.01 },
+      { name: "stock", label: "Units in stock", type: "number", required: true, min: 0, max: 9999, hint: "At 0 the item shows as sold out.", default: 20 },
       { name: "calories", label: "Calories (kcal)", type: "number", min: 0, max: 5000 },
       { name: "description", label: "Description", type: "textarea", maxLength: 400 },
       { name: "flags", type: "switches", options: [
@@ -148,5 +171,32 @@ async function editItem(item, refresh, categories) {
   if (saved) {
     toast(item ? "Item updated" : "Item added to the menu", { icon: "restaurant_menu" });
     refresh();
+  }
+}
+
+/** The stock cell: count, colour by level, and a data-value used to skip redundant updates. */
+function stockCell(item) {
+  const { tone, short } = describeStock(item);
+  const pill = { ok: "pill--mint", low: "pill--peach", out: "pill--error" }[tone];
+  return `<td data-label="Stock" data-stock-cell data-value="${item.stock}/${item.isAvailable}">
+    <span class="pill ${pill} stock-line--bump">${item.isAvailable ? short : `Sold out (${item.stock})`}</span></td>`;
+}
+
+/** Sets the stock of an item. More than 0 puts it back on sale (shared with the overview). */
+export async function restockItem(item, refresh) {
+  const saved = await openFormDialog({
+    title: `Restock ${item.name}`,
+    icon: "inventory",
+    submitLabel: "Update stock",
+    fields: [
+      { name: "stock", label: "Units in stock", type: "number", required: true, min: 0, max: 9999,
+        hint: "Anything above 0 puts it back on sale right away for every customer." },
+    ],
+    values: { stock: item.stock > 0 ? item.stock : 20 },
+    onSubmit: (v) => adminApi.menu.restock(item.id, v.stock),
+  });
+  if (saved) {
+    toast(`${item.name} restocked`, { icon: "inventory" });
+    refresh?.();
   }
 }

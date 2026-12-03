@@ -13,7 +13,7 @@ public class CatalogServiceTests : IDisposable
     [Fact]
     public async Task MenuItem_InMissingCategory_IsRejected()
     {
-        var service = new MenuItemService(new MenuItemRepository(_db.Context), new CategoryRepository(_db.Context));
+        var service = new MenuItemService(new MenuItemRepository(_db.Context), new CategoryRepository(_db.Context), new StockNotifier());
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => service.CreateAsync(new MenuItemRequest
         {

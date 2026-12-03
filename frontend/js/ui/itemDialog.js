@@ -1,4 +1,6 @@
 import { escapeHtml, formatMoney } from "../core/format.js";
+import { describeStock } from "../core/stockFeed.js";
+import { cart } from "../core/cart.js";
 import { openDialog, closeDialog } from "./dialog.js";
 import { addToCart } from "./menuCard.js";
 
@@ -24,9 +26,15 @@ export function openItemDialog(item) {
   dialog.querySelector("[data-title]").textContent = item.name;
   dialog.querySelector("[data-desc]").textContent = item.description;
   dialog.querySelector("[data-price]").textContent = formatMoney(item.price);
-  dialog.querySelector("[data-qty-row]").hidden = !item.isAvailable;
   update();
   openDialog(dialog);
+}
+
+/** Called when live stock changes: updates the dialog if it shows this item. */
+export function refreshItemDialog(item) {
+  if (!dialog?.open || current?.id !== item.id) return;
+  current = item;
+  update();
 }
 
 function createDialog() {
@@ -42,7 +50,10 @@ function createDialog() {
       <div class="item-dialog__meta" data-meta></div>
       <h2 id="item-dialog-title" data-title style="font-size:var(--fs-2xl);margin-bottom:var(--space-2)"></h2>
       <p class="muted" data-desc></p>
-      <span class="price" data-price></span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <span class="price" data-price></span>
+        <p class="stock-line" data-dialog-stock></p>
+      </div>
     </div>
     <div class="dialog__actions" style="justify-content:space-between;align-items:center">
       <div class="qty" data-qty-row>
@@ -57,7 +68,7 @@ function createDialog() {
   el.addEventListener("click", (event) => {
     const step = event.target.closest("[data-qty]");
     if (step) {
-      quantity = Math.min(20, Math.max(1, quantity + Number(step.dataset.qty)));
+      quantity = Math.min(maxQuantity(), Math.max(1, quantity + Number(step.dataset.qty)));
       update();
     }
     if (event.target.closest("[data-add]") && current.isAvailable) {
@@ -69,10 +80,27 @@ function createDialog() {
   return el;
 }
 
+/** No more than what's left, minus what's already in the cart. */
+const maxQuantity = () => Math.max(1, Math.min(20, cart.roomFor(current)));
+
 function update() {
+  const room = cart.roomFor(current);
+  const canAdd = current.isAvailable && room > 0;
+  quantity = Math.min(quantity, Math.max(1, room));
   dialog.querySelector("[data-qty-value]").textContent = quantity;
+  dialog.querySelector("[data-qty-row]").hidden = !canAdd;
+
+  const stock = describeStock(current);
+  const stockEl = dialog.querySelector("[data-dialog-stock]");
+  stockEl.className = `stock-line stock-line--${stock.tone} stock-line--bump`;
+  stockEl.innerHTML = `<span class="stock-dot" aria-hidden="true"></span><span>${stock.text}</span>`;
+
   const add = dialog.querySelector("[data-add]");
-  add.disabled = !current.isAvailable;
+  add.disabled = !canAdd;
+  if (current.isAvailable && room <= 0) {
+    add.innerHTML = `<span>All ${current.stock} left are in your order</span>`;
+    return;
+  }
   add.innerHTML = current.isAvailable
     ? `<span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span><span>Add · ${formatMoney(current.price * quantity)}</span>`
     : `<span>Sold out today</span>`;

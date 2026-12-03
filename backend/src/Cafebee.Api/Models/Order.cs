@@ -37,6 +37,10 @@ public class Order : BaseEntity
             throw new BusinessRuleException("Quantity must be between 1 and 20.");
 
         var existing = Items.FirstOrDefault(i => i.MenuItemId == menuItem.Id);
+        var wanted = quantity + (existing?.Quantity ?? 0);
+        if (wanted > menuItem.Stock)
+            throw new BusinessRuleException(StockMessage(menuItem.Name, menuItem.Stock));
+
         if (existing is not null)
         {
             existing.Quantity += quantity;
@@ -74,4 +78,8 @@ public class Order : BaseEntity
     public bool IsEditable => Status == OrderStatus.Pending;
 
     private void RecalculateTotal() => Total = Items.Sum(i => i.Subtotal);
+
+    public static string StockMessage(string itemName, int left) => left <= 0
+        ? $"'{itemName}' is sold out right now."
+        : $"Only {left} '{itemName}' left. Please lower the quantity.";
 }

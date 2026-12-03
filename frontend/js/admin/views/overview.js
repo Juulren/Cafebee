@@ -1,5 +1,6 @@
 import { adminApi } from "../session.js";
 import { escapeHtml, formatMoney } from "../../core/format.js";
+import { restockItem } from "./menu.js";
 
 export const overviewView = {
   id: "overview",
@@ -47,6 +48,22 @@ export const overviewView = {
           }
         </section>
         <section class="card card--pad">
+          <h2 style="font-size:var(--fs-xl)">Running low</h2>
+          ${
+            stats.lowStock.length
+              ? `<ul class="low-stock-list">${stats.lowStock
+                  .map(
+                    (s) => `<li>
+                      <span>${escapeHtml(s.name)}</span>
+                      <span class="pill ${s.stock === 0 ? "pill--error" : "pill--peach"}">${s.stock === 0 ? "Sold out" : `${s.stock} left`}</span>
+                      <button class="btn btn--sm btn--tonal" type="button" data-restock="${s.id}" data-name="${escapeHtml(s.name)}" data-stock="${s.stock}">Restock</button>
+                    </li>`,
+                  )
+                  .join("")}</ul>`
+              : `<p class="muted">Everything is well stocked.</p>`
+          }
+        </section>
+        <section class="card card--pad">
           <h2 style="font-size:var(--fs-xl)">Guest rating</h2>
           <p style="display:flex;align-items:baseline;gap:8px;margin:0">
             <strong style="font-family:var(--font-display);font-size:var(--fs-hero);line-height:1">${stats.averageRating.toFixed(1)}</strong>
@@ -59,5 +76,14 @@ export const overviewView = {
           </div>
         </section>
       </div>`;
+
+    container.querySelectorAll("[data-restock]").forEach((button) =>
+      button.addEventListener("click", () =>
+        restockItem(
+          { id: Number(button.dataset.restock), name: button.dataset.name, stock: Number(button.dataset.stock) },
+          () => this.render(container),
+        ),
+      ),
+    );
   },
 };

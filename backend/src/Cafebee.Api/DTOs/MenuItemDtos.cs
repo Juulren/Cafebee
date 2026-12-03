@@ -10,6 +10,7 @@ public record MenuItemDto(
     string ImageUrl,
     int? Calories,
     bool IsAvailable,
+    int Stock,
     bool IsFeatured,
     bool IsVegan,
     int CategoryId,
@@ -33,9 +34,21 @@ public record MenuItemRequest
     public int? Calories { get; init; }
 
     public bool IsAvailable { get; init; } = true;
+
+    [Range(0, 9999)]
+    public int Stock { get; init; }
+
     public bool IsFeatured { get; init; }
     public bool IsVegan { get; init; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Choose a category.")]
     public int CategoryId { get; init; }
+}
+
+public record StockLevelDto(int Id, int Stock, bool IsAvailable);
+
+public record RestockRequest
+{
+    [Range(0, 9999)]
+    public int Stock { get; init; }
 }

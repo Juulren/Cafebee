@@ -18,7 +18,7 @@ public static class MappingExtensions
     }
 
     public static MenuItemDto ToDto(this MenuItem m) =>
-        new(m.Id, m.Name, m.Description, m.Price, m.ImageUrl, m.Calories, m.IsAvailable,
+        new(m.Id, m.Name, m.Description, m.Price, m.ImageUrl, m.Calories, m.IsAvailable, m.Stock,
             m.IsFeatured, m.IsVegan, m.CategoryId, m.Category?.Name ?? string.Empty);
 
     public static void Apply(this MenuItem m, MenuItemRequest r)
@@ -28,7 +28,9 @@ public static class MappingExtensions
         m.Price = Math.Round(r.Price, 2);
         m.ImageUrl = r.ImageUrl.Trim();
         m.Calories = r.Calories;
-        m.IsAvailable = r.IsAvailable;
+        m.Stock = r.Stock;
+        // An item with no stock can't be sold, whatever the switch says.
+        m.IsAvailable = r.IsAvailable && r.Stock > 0;
         m.IsFeatured = r.IsFeatured;
         m.IsVegan = r.IsVegan;
         m.CategoryId = r.CategoryId;
@@ -76,4 +78,8 @@ public static class MappingExtensions
 
     public static ContactMessageDto ToDto(this ContactMessage m) =>
         new(m.Id, m.Name, m.Email, m.Subject, m.Message, m.IsRead, m.CreatedAt);
+
+    public static StockLevelDto ToDto(this StockLevel s) => new(s.MenuItemId, s.Stock, s.IsAvailable);
+
+    public static StockLevel ToStockLevel(this MenuItem m) => new(m.Id, m.Stock, m.IsAvailable);
 }

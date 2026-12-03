@@ -11,10 +11,12 @@ public class OrderServiceTests : IDisposable
 {
     private readonly TestDatabase _db = new();
     private readonly OrderService _service;
+    private readonly StockNotifier _notifier = new();
 
     public OrderServiceTests()
     {
-        _service = new OrderService(new OrderRepository(_db.Context), new MenuItemRepository(_db.Context));
+        _service = new OrderService(new OrderRepository(_db.Context), new MenuItemRepository(_db.Context),
+            new UnitOfWork(_db.Context), _notifier);
     }
 
     [Fact]

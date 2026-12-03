@@ -36,17 +36,52 @@ export class Cart extends EventTarget {
     return this.#lines.size === 0;
   }
 
+  /** How many more of this item can go in the cart right now. */
+  roomFor(item) {
+    const inCart = this.#lines.get(item.id)?.quantity ?? 0;
+    const limit = Math.min(MAX_QUANTITY, item.stock ?? MAX_QUANTITY);
+    return Math.max(0, limit - inCart);
+  }
+
+  /** Adds up to what's in stock. Returns how many were actually added. */
   add(item, quantity = 1) {
     const existing = this.#lines.get(item.id);
-    const next = Math.min(MAX_QUANTITY, (existing?.quantity ?? 0) + quantity);
+    const added = Math.min(quantity, this.roomFor(item));
+    if (added <= 0) return 0;
     this.#lines.set(item.id, {
       id: item.id,
       name: item.name,
       price: item.price,
       imageUrl: item.imageUrl,
-      quantity: next,
+      stock: item.stock,
+      isAvailable: item.isAvailable,
+      quantity: (existing?.quantity ?? 0) + added,
     });
     this.#save();
+    return added;
+  }
+
+  /**
+   * Applies live stock changes. Returns the lines that just sold out, so the page can say so.
+   */
+  applyStock(changes) {
+    const soldOut = [];
+    let changed = false;
+    for (const change of changes) {
+      const line = this.#lines.get(change.id);
+      if (!line || (line.stock === change.stock && line.isAvailable === change.isAvailable)) continue;
+      if (line.isAvailable !== false && !change.isAvailable) soldOut.push(line);
+      line.stock = change.stock;
+      line.isAvailable = change.isAvailable;
+      changed = true;
+    }
+    if (changed) this.#save();
+    return soldOut;
+  }
+
+  /** Lines that can't be ordered as they are: sold out, or more than what's left. */
+  get problems() {
+    return this.lines.filter((l) => l.isAvailable === false || (l.stock != null && l.quantity > l.stock));
   }
 
   setQuantity(id, quantity) {
@@ -55,7 +90,9 @@ export class Cart extends EventTarget {
     if (quantity <= 0) {
       this.#lines.delete(id);
     } else {
-      line.quantity = Math.min(MAX_QUANTITY, quantity);
+      // Only adding is limited by stock; lowering a quantity always works.
+      const limit = quantity > line.quantity ? Math.min(MAX_QUANTITY, line.stock ?? MAX_QUANTITY) : MAX_QUANTITY;
+      line.quantity = Math.min(limit, quantity);
     }
     this.#save();
   }

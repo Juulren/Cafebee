@@ -76,6 +76,10 @@ public static class DbSeeder
             Item(categoriesByName[a.Category], a.Name, a.Price, a.PhotoId, a.Calories, a.Description,
                  featured: a.Featured, vegan: a.Vegan)));
 
+        // Starting stock (issue #19). Items marked unavailable start with none.
+        foreach (var item in db.MenuItems.Local)
+            item.Stock = item.IsAvailable ? InitialStock.For(item.Category!.Name, item.Name) : 0;
+
         db.Reviews.AddRange(
             new Review { AuthorName = "Sofía R.", Rating = 5, IsApproved = true, Comment = "The Honey Bee Latte is my new favourite. Cozy place, friendly staff, and the croissants are still warm in the morning." },
             new Review { AuthorName = "Daniel M.", Rating = 5, IsApproved = true, Comment = "Best flat white in the neighbourhood. I come here to work most mornings and the Wi-Fi never lets me down." },

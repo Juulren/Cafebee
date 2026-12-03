@@ -19,7 +19,10 @@ export function createResource(path, client = publicClient) {
 
 export const categoriesApi = createResource("/api/categories");
 
-export const menuApi = createResource("/api/menuitems");
+export const menuApi = {
+  ...createResource("/api/menuitems"),
+  stock: () => publicClient.get("/api/menuitems/stock"),
+};
 
 export const ordersApi = {
   place: (order) => publicClient.post("/api/orders", order),

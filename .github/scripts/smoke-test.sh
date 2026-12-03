@@ -32,6 +32,11 @@ items=$($PY -c "import json,sys;print(len(json.load(sys.stdin)))" < "$BODY")
 [ "$items" -ge 30 ] || { echo "FAIL menu has $items items"; exit 1; }
 echo "ok   menu has $items items"
 
+check "stock snapshot"   200 "$BASE/api/menuitems/stock"
+first_event=$(curl -sN --max-time 5 "$BASE/api/menuitems/stock/stream" | head -n 1 || true)
+[ "$first_event" = "event: snapshot" ] || { echo "FAIL live stock stream: got '$first_event'"; exit 1; }
+echo "ok   live stock stream (event: snapshot)"
+
 check "place order"      201 -X POST "$BASE/api/orders" -H "Content-Type: application/json" \
   -d '{"customerName":"CI Test","customerPhone":"555-0000","items":[{"menuItemId":1,"quantity":2}]}'
 code=$($PY -c "import json,sys;print(json.load(sys.stdin)['trackingCode'])" < "$BODY")

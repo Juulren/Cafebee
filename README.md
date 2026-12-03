@@ -38,7 +38,7 @@ Cafebee is a full-stack website for a neighbourhood café. Customers browse an i
 | Page | What you can do |
 |---|---|
 | **Home** (`index.html`) | See today's opening status, customer favourites, our story, reviews, opening hours, the live weather with a drink suggestion, and a map |
-| **Menu** (`menu.html`) | Filter by category, search, show vegan items only, open an item's details, add items to your order |
+| **Menu** (`menu.html`) | Filter by category, search, show vegan items only, open an item's details, add items to your order. **Live stock:** see how many are left, updated the moment anyone buys |
 | **Order** (on every page) | Review your order, change quantities, check out as take away or dine in, get a tracking code |
 | **Track order** (`track.html`) | Follow your order: Received → Preparing → Ready → Picked up (updates every 15 s) |
 | **Book a table** (`reservations.html`) | Pick a day, time and party size; get a booking code; look up or cancel a booking |
@@ -238,6 +238,7 @@ A request goes **Controller → Service → Repository → DbContext → databas
 
 ### Business rules
 - Order prices always come from the menu, never from the browser.
+- Every item has a stock count. An order takes stock with one atomic database update inside a transaction, so the last unit can't be sold twice. At 0 the item becomes unavailable for everyone, instantly, until staff restock it. Cancelling an order puts its stock back.
 - Sold-out items can't be ordered. Dine-in orders need a table number.
 - Orders move Pending → Preparing → Ready → Completed (or Cancelled), never backwards; only pending orders can be edited.
 - Bookings: not in the past, between 08:00 and 19:00, up to 60 days ahead, 1–12 guests, at most 30 guests per hour.
@@ -317,6 +318,9 @@ Base URL: `http://localhost:5080`. Open **http://localhost:5080/docs** to try ev
 | POST · PUT · DELETE 🔒 | `/api/categories[/{id}]` | Create, update, delete |
 | GET | `/api/menuitems?categoryId=&search=&featured=&available=` | List and filter menu items |
 | GET | `/api/menuitems/{id}` | One menu item |
+| GET | `/api/menuitems/stock` | Stock of every item `[{ id, stock, isAvailable }]` |
+| GET | `/api/menuitems/stock/stream` | **Live stock** (Server-Sent Events): a `snapshot`, then a `stock` event after every sale or restock |
+| PATCH 🔒 | `/api/menuitems/{id}/stock` | Restock `{ "stock": 20 }` (above 0 puts the item back on sale) |
 | POST · PUT · DELETE 🔒 | `/api/menuitems[/{id}]` | Create, update, delete |
 | POST | `/api/orders` | Place an order |
 | GET | `/api/orders/track/{code}` | Track an order by its code |

@@ -6,6 +6,8 @@ import { enableRipples } from "./ripple.js";
 import { observeReveals } from "./reveal.js";
 import { initCartSheet, openCart } from "./cartSheet.js";
 import { createSheet } from "./sheet.js";
+import { onStockChange } from "../core/stockFeed.js";
+import { toast } from "./toast.js";
 
 const NAV = [
   { href: "index.html", label: "Home", icon: "home" },
@@ -26,6 +28,19 @@ export function initLayout({ page } = {}) {
   enableRipples();
   observeReveals();
   watchScroll();
+  watchStockForCart();
+}
+
+/** Keeps the cart in sync with live stock, and says so if something in it sells out. */
+function watchStockForCart() {
+  onStockChange((changes) => {
+    for (const line of cart.applyStock(changes)) {
+      toast(`${line.name} just sold out. We've marked it in your order.`, {
+        type: "error",
+        action: { label: "View order", onClick: () => openCart() },
+      });
+    }
+  });
 }
 
 function renderHeader(page) {

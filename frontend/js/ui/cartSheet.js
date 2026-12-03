@@ -1,6 +1,7 @@
 import { cart } from "../core/cart.js";
 import { ordersApi } from "../core/api.js";
 import { escapeHtml, formatMoney } from "../core/format.js";
+import { describeStock } from "../core/stockFeed.js";
 import { createSheet } from "./sheet.js";
 import { readForm, showErrors, validateLocally, withLoading, clearErrors } from "./forms.js";
 import { toast } from "./toast.js";
@@ -117,11 +118,12 @@ function renderLines() {
   host.innerHTML = cart.lines
     .map(
       (line) => `
-      <div class="cart-line" data-id="${line.id}">
+      <div class="cart-line${lineProblem(line) ? " has-problem" : ""}" data-id="${line.id}">
         <img src="${escapeHtml(line.imageUrl)}" alt="" loading="lazy">
         <div>
           <p class="cart-line__name">${escapeHtml(line.name)}</p>
           <span class="cart-line__price">${formatMoney(line.price)} each</span>
+          ${lineProblem(line) ? `<span class="cart-line__warning">${lineProblem(line)}</span>` : lineNote(line)}
         </div>
         <div class="cart-line__side">
           <strong>${formatMoney(line.price * line.quantity)}</strong>
@@ -130,7 +132,7 @@ function renderLines() {
               <span class="material-symbols-rounded" aria-hidden="true">${line.quantity === 1 ? "delete" : "remove"}</span>
             </button>
             <span class="qty__value" aria-live="polite">${line.quantity}</span>
-            <button class="icon-btn icon-btn--sm" type="button" data-action="inc" aria-label="One more ${escapeHtml(line.name)}">
+            <button class="icon-btn icon-btn--sm" type="button" data-action="inc" aria-label="One more ${escapeHtml(line.name)}" ${line.stock != null && line.quantity >= line.stock ? "disabled" : ""}>
               <span class="material-symbols-rounded" aria-hidden="true">add</span>
             </button>
           </div>
@@ -144,10 +146,12 @@ function renderFooter() {
   const footer = sheet.footer.querySelector("[data-cart-footer]");
   sheet.footer.hidden = cart.isEmpty && currentStep !== "done";
 
+  const blocked = cart.problems.length > 0;
   if (currentStep === "cart" && !cart.isEmpty) {
     footer.innerHTML = `
       <div class="cart-total"><span>Total</span><span class="price">${formatMoney(cart.total)}</span></div>
-      <button class="btn btn--primary btn--lg btn--block" type="button" data-action="checkout">
+      ${blocked ? `<p class="cart-blocked"><span class="material-symbols-rounded" aria-hidden="true">info</span>Remove or lower the marked items to continue.</p>` : ""}
+      <button class="btn btn--primary btn--lg btn--block" type="button" data-action="checkout" ${blocked ? "disabled" : ""}>
         <span>Checkout</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
       </button>`;
   } else if (currentStep === "checkout") {
@@ -155,7 +159,7 @@ function renderFooter() {
       <div class="cart-total"><span>${cart.count} item${cart.count === 1 ? "" : "s"}</span><span class="price">${formatMoney(cart.total)}</span></div>
       <div style="display:flex;gap:var(--space-2)">
         <button class="btn btn--outlined" type="button" data-action="back"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span>Back</span></button>
-        <button class="btn btn--primary btn--block" type="button" data-action="place"><span>Place order</span></button>
+        <button class="btn btn--primary btn--block" type="button" data-action="place" ${blocked ? "disabled" : ""}><span>Place order</span></button>
       </div>`;
   } else if (currentStep === "done") {
     footer.innerHTML = `<button class="btn btn--tonal btn--block" type="button" data-close>Keep browsing</button>`;
@@ -237,4 +241,18 @@ function showDone(order) {
       </a>
     </div>`;
   showStep("done");
+}
+
+/** Why a line can't be ordered as it is, or "" when it's fine. */
+function lineProblem(line) {
+  if (line.isAvailable === false) return "Sold out. Please remove it.";
+  if (line.stock != null && line.quantity > line.stock) return `Only ${line.stock} left. Please lower the quantity.`;
+  return "";
+}
+
+/** A friendly heads-up when few are left (not a problem). */
+function lineNote(line) {
+  if (line.stock == null || line.stock > 5) return "";
+  const { tone, text } = describeStock(line);
+  return `<span class="stock-line stock-line--${tone}" style="margin-top:2px"><span class="stock-dot" aria-hidden="true"></span><span>${text}</span></span>`;
 }

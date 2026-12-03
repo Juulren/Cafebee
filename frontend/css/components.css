@@ -1263,3 +1263,109 @@ dialog.dialog.is-closing::backdrop {
   border-radius: 50%;
   animation: spin 800ms linear infinite;
 }
+
+/* ---------- Live stock ---------- */
+.stock-line {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-2) 0 0 -8px;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.stock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stock-line--ok { color: var(--c-on-mint); }
+.stock-line--low { color: var(--c-on-peach); }
+.stock-line--low .stock-dot { animation: live 1.6s infinite; box-shadow: 0 0 0 0 rgb(138 63 29 / 0.5); }
+.stock-line--out { color: var(--c-error); }
+
+/* Plays when the number changes live */
+.stock-line--bump {
+  animation: stock-bump var(--dur-4) var(--ease-spring);
+}
+
+@keyframes stock-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18); background: var(--c-honey-soft); }
+  100% { transform: scale(1); }
+}
+
+.menu-card .menu-card__media img {
+  transition: transform var(--dur-4) var(--ease-emphasized), filter var(--dur-4) var(--ease-standard), opacity var(--dur-4);
+}
+
+.sold-out-label--stamp {
+  animation: stamp var(--dur-4) var(--ease-spring);
+}
+
+@keyframes stamp {
+  from { transform: translateY(100%); opacity: 0; }
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  background: var(--c-surface-high);
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.live-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-text-3);
+}
+
+.live-badge[data-status="live"] {
+  background: var(--c-mint);
+  color: var(--c-on-mint);
+}
+
+.live-badge[data-status="live"] .live-badge__dot {
+  background: var(--c-success);
+  animation: live 2s infinite;
+}
+
+.live-badge[data-status="reconnecting"] {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+
+.cart-line.has-problem img {
+  filter: grayscale(0.9);
+  opacity: 0.6;
+}
+
+.cart-line__warning {
+  display: block;
+  margin-top: 2px;
+  color: var(--c-error);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.cart-blocked {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0 0 var(--space-3);
+  color: var(--c-error);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}

@@ -81,4 +81,40 @@ public class ApiEndpointTests(CafebeeApiFactory factory) : IClassFixture<Cafebee
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("Rating", body);
     }
+
+    [Fact]
+    public async Task StockSnapshot_ListsEveryItem()
+    {
+        var client = factory.CreateClient();
+
+        var stock = await client.GetFromJsonAsync<List<StockLevelDto>>("/api/menuitems/stock");
+
+        Assert.NotNull(stock);
+        Assert.True(stock.Count >= 48);
+        Assert.Contains(stock, s => s.Stock == 0 && !s.IsAvailable); // the rye loaf starts sold out
+    }
+
+    [Fact]
+    public async Task StockStream_StartsWithASnapshot()
+    {
+        var client = factory.CreateClient();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        using var response = await client.GetAsync("/api/menuitems/stock/stream", HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
+
+        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(timeout.Token));
+        var firstLine = await reader.ReadLineAsync(timeout.Token);
+        Assert.Equal("event: snapshot", firstLine);
+    }
+
+    [Fact]
+    public async Task Restock_RequiresTheAdminKey()
+    {
+        var client = factory.CreateClient();
+
+        var response = await client.PatchAsJsonAsync("/api/menuitems/1/stock", new { stock = 10 });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }

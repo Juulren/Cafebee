@@ -99,7 +99,7 @@ async function onAction(event, order, refresh) {
   if (statusButton) {
     const next = statusButton.dataset.next;
     if (next === "Cancelled") {
-      const ok = await confirmDialog({ title: "Cancel this order?", message: `${order.customerName}'s order (${formatMoney(order.total)}) will be cancelled.`, confirmLabel: "Cancel order", danger: true, icon: "cancel" });
+      const ok = await confirmDialog({ title: "Cancel this order?", message: `${order.customerName}'s order (${formatMoney(order.total)}) will be cancelled and its items go back into stock.`, confirmLabel: "Cancel order", danger: true, icon: "cancel" });
       if (!ok) return;
     }
     await adminApi.orders.setStatus(order.id, next);

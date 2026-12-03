@@ -148,6 +148,9 @@ namespace Cafebee.Api.Data.Migrations.Postgres
                     b.Property<double>("Price")
                         .HasColumnType("double precision");
 
+                    b.Property<int>("Stock")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -155,7 +158,10 @@ namespace Cafebee.Api.Data.Migrations.Postgres
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("MenuItems");
+                    b.ToTable("MenuItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuItem_Stock", "\"Stock\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Cafebee.Api.Models.Order", b =>

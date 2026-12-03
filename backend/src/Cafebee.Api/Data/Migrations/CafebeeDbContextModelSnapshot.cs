@@ -137,6 +137,9 @@ namespace Cafebee.Api.Data.Migrations
                     b.Property<double>("Price")
                         .HasColumnType("REAL");
 
+                    b.Property<int>("Stock")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("TEXT");
 
@@ -144,7 +147,10 @@ namespace Cafebee.Api.Data.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("MenuItems");
+                    b.ToTable("MenuItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuItem_Stock", "\"Stock\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Cafebee.Api.Models.Order", b =>

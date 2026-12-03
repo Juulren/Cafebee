@@ -7,7 +7,10 @@ using Cafebee.Api.Services.Interfaces;
 
 namespace Cafebee.Api.Services;
 
-public class MenuItemService(IMenuItemRepository menuItems, ICategoryRepository categories) : IMenuItemService
+public class MenuItemService(
+    IMenuItemRepository menuItems,
+    ICategoryRepository categories,
+    IStockNotifier stockNotifier) : IMenuItemService
 {
     public async Task<IReadOnlyList<MenuItemDto>> GetAllAsync(MenuItemFilter filter, CancellationToken ct = default)
     {
@@ -29,6 +32,7 @@ public class MenuItemService(IMenuItemRepository menuItems, ICategoryRepository 
         item.Apply(request);
         await menuItems.AddAsync(item, ct);
         await menuItems.SaveChangesAsync(ct);
+        stockNotifier.Publish([item.ToStockLevel()]);
         return await GetByIdAsync(item.Id, ct);
     }
 
@@ -39,6 +43,7 @@ public class MenuItemService(IMenuItemRepository menuItems, ICategoryRepository 
 
         item.Apply(request);
         await menuItems.SaveChangesAsync(ct);
+        stockNotifier.Publish([item.ToStockLevel()]);
         return await GetByIdAsync(id, ct);
     }
 
@@ -50,6 +55,24 @@ public class MenuItemService(IMenuItemRepository menuItems, ICategoryRepository 
 
         menuItems.Remove(item);
         await menuItems.SaveChangesAsync(ct);
+        stockNotifier.Publish([new StockLevel(id, 0, false)]);
+    }
+
+    public async Task<IReadOnlyList<StockLevelDto>> GetStockAsync(CancellationToken ct = default) =>
+        (await menuItems.GetStockLevelsAsync(null, ct)).Select(s => s.ToDto()).ToList();
+
+    public async Task<MenuItemDto> RestockAsync(int id, int stock, CancellationToken ct = default)
+    {
+        if (stock < 0)
+            throw new BusinessRuleException("Stock can't be negative.");
+
+        var item = await menuItems.GetByIdAsync(id, ct) ?? throw new NotFoundException("Menu item", id);
+        item.Stock = stock;
+        item.IsAvailable = stock > 0;
+        await menuItems.SaveChangesAsync(ct);
+
+        stockNotifier.Publish([item.ToStockLevel()]);
+        return await GetByIdAsync(id, ct);
     }
 
     private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken ct)

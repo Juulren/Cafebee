@@ -1,6 +1,7 @@
 import { cart } from "../core/cart.js";
 import { escapeHtml, formatMoney } from "../core/format.js";
-import { openItemDialog } from "./itemDialog.js";
+import { describeStock } from "../core/stockFeed.js";
+import { openItemDialog, refreshItemDialog } from "./itemDialog.js";
 import { toast } from "./toast.js";
 import { openCart } from "./cartSheet.js";
 
@@ -21,6 +22,7 @@ export function renderMenuCard(item, index = 0) {
       <div class="menu-card__body">
         <h3 class="menu-card__title"><button type="button" data-action="details">${escapeHtml(item.name)}</button></h3>
         <p class="menu-card__desc">${escapeHtml(item.description)}</p>
+        ${stockLine(item)}
         <div class="menu-card__footer">
           <span class="price">${formatMoney(item.price)}</span>
           <button class="icon-btn menu-card__add" type="button" data-action="add"
@@ -68,11 +70,62 @@ export function wireMenuCards(container, getItem) {
 
 export function addToCart(item, quantity, sourceImage) {
   if (!item.isAvailable) return;
-  flyToCart(sourceImage, () => cart.add(item, quantity));
-  toast(`${quantity} × ${item.name} added`, {
+  const room = cart.roomFor(item);
+  if (room <= 0) {
+    toast(
+      item.stock === 1
+        ? `The last ${item.name} is already in your order.`
+        : `You already have all ${item.stock} ${item.name} we have left.`,
+      { type: "error" },
+    );
+    return;
+  }
+  const adding = Math.min(quantity, room);
+  flyToCart(sourceImage, () => cart.add(item, adding));
+  toast(adding < quantity ? `Only ${adding} more ${item.name} available, added ${adding}` : `${adding} × ${item.name} added`, {
     icon: "shopping_bag",
     action: { label: "View order", onClick: () => openCart() },
   });
+}
+
+/** The "12 in stock" / "Only 3 left" / "Sold out" line on a card. */
+function stockLine(item) {
+  const { tone, text } = describeStock(item);
+  return `<p class="stock-line stock-line--${tone}" data-stock-line><span class="stock-dot" aria-hidden="true"></span><span>${text}</span></p>`;
+}
+
+/**
+ * Applies live stock changes to the items and to every card showing them.
+ * Returns the items whose stock actually changed.
+ */
+export function applyStockToCards(root, itemsById, changes) {
+  const changedItems = [];
+  for (const change of changes) {
+    const item = itemsById.get(change.id);
+    if (!item || (item.stock === change.stock && item.isAvailable === change.isAvailable)) continue;
+    item.stock = change.stock;
+    item.isAvailable = change.isAvailable;
+    changedItems.push(item);
+    root.querySelectorAll(`.menu-card[data-id="${item.id}"]`).forEach((card) => updateCardStock(card, item));
+    refreshItemDialog(item);
+  }
+  return changedItems;
+}
+
+function updateCardStock(card, item) {
+  card.classList.toggle("is-sold-out", !item.isAvailable);
+  card.querySelector("[data-stock-line]").outerHTML = stockLine(item);
+  const line = card.querySelector("[data-stock-line]");
+  line.classList.add("stock-line--bump"); // replays the change animation
+
+  const media = card.querySelector(".menu-card__media");
+  let label = media.querySelector(".sold-out-label");
+  if (!item.isAvailable && !label) {
+    media.insertAdjacentHTML("beforeend", `<span class="sold-out-label sold-out-label--stamp">Sold out today</span>`);
+  } else if (item.isAvailable && label) {
+    label.remove();
+  }
+  card.querySelector('[data-action="add"]').disabled = !item.isAvailable;
 }
 
 /** Animates a copy of the photo flying into the cart button, then runs done(). */
