@@ -1,9 +1,14 @@
+using Cafebee.Api.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCafebeeDatabase(builder.Configuration, builder.Environment);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+await app.InitializeDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {
