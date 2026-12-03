@@ -14,23 +14,55 @@ Cafebee is a full-stack website for a neighbourhood café. Customers browse an i
 - **Hosting:** [Render](https://render.com) runs the website and API from one Docker container, so it works with your PC off
 - **Languages:** English, Español, Português and Français, plus light and dark mode
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.jpg" alt="Home page"><br><sub><b>Home</b>: opening status, live weather, favourites</sub></td>
+    <td width="50%"><img src="docs/screenshots/home-dark.jpg" alt="Home page in dark mode"><br><sub><b>Dark mode</b>: one click in the header</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/menu.jpg" alt="Menu with live stock"><br><sub><b>Menu</b>: categories, search, live stock on every item</sub></td>
+    <td><img src="docs/screenshots/item-dialog.jpg" alt="Item details"><br><sub><b>Item details</b>: quantity limited to what's in stock</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/cart.jpg" alt="Order panel"><br><sub><b>Your order</b>: check out as take away or dine in</sub></td>
+    <td><img src="docs/screenshots/track.jpg" alt="Order tracking"><br><sub><b>Track order</b>: live status with your code</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/reservations.jpg" alt="Book a table"><br><sub><b>Book a table</b>: half-hour slots, booking code</sub></td>
+    <td><img src="docs/screenshots/menu-es.jpg" alt="Menu in Spanish"><br><sub><b>Español</b> (also Português and Français)</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-menu.jpg" alt="Menu on a phone" width="240">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-menu-dark.jpg" alt="Menu on a phone in dark mode" width="240">
+  <br><sub>On a phone, light and dark</sub>
+</p>
+
+The staff dashboard has its own screenshots in [Staff dashboard](#staff-dashboard).
+
 ---
 
 ## Contents
 
-1. [Features](#features)
-2. [Requirements](#requirements)
-3. [Run it](#run-it)
-4. [Deploy online (Render + Neon)](#deploy-online-render--neon)
-5. [Project structure](#project-structure)
-6. [Architecture](#architecture)
-7. [Database](#database)
-8. [API reference](#api-reference)
-9. [Tests](#tests)
-10. [Languages](#languages)
-11. [Configuration](#configuration)
-12. [How we work on GitHub](#how-we-work-on-github)
-13. [Credits](#credits)
+1. [Screenshots](#screenshots)
+2. [Features](#features)
+3. [Staff dashboard](#staff-dashboard)
+4. [Requirements](#requirements)
+5. [Run it](#run-it)
+6. [Deploy online (Render + Neon)](#deploy-online-render--neon)
+7. [Project structure](#project-structure)
+8. [Architecture](#architecture)
+9. [Database](#database)
+10. [API reference](#api-reference)
+11. [Tests](#tests)
+12. [Languages](#languages)
+13. [Configuration](#configuration)
+14. [How we work on GitHub](#how-we-work-on-github)
+15. [Credits](#credits)
 
 ---
 
@@ -47,12 +79,71 @@ Cafebee is a full-stack website for a neighbourhood café. Customers browse an i
 | **Contact** (`contact.html`) | Send a message, leave a star review, read the FAQ |
 
 ### For staff
-**Admin dashboard** (`admin.html`): today's stats and best sellers, an order board (start preparing → ready → picked up), bookings (confirm, cancel, edit), menu items and categories (create, edit, delete, mark sold out), review moderation, and the contact inbox.
+**Staff dashboard** (`admin.html`): today's numbers, an order board, bookings, the menu with live stock and restocking, categories, review moderation, the contact inbox, and translations for the menu. See [Staff dashboard](#staff-dashboard).
 
 ### APIs used
 - **Cafebee REST API** (this project): 7 resources with full CRUD
 - **[Open-Meteo](https://open-meteo.com)**: current weather, no API key needed
 - **[OpenStreetMap](https://www.openstreetmap.org)**: embedded map
+
+---
+
+## Staff dashboard
+
+The dashboard is where the café team runs the day: orders, bookings, the menu, stock, reviews and messages. It works in all four languages, in light and dark mode, and on phones (the menu moves to a bar at the bottom).
+
+| Where | Address |
+|---|---|
+| Live site | https://cafebee-ovqj.onrender.com/admin.html |
+| On your PC | http://localhost:5080/admin.html |
+
+### Signing in
+
+Staff sign in with the **admin key**. It's never shown on the website, and the dashboard forgets it when the browser tab closes.
+
+- **Live site:** the key is created by Render and isn't in this repository. Whoever manages the Render account finds it in **Render → cafebee → Environment → `Admin__ApiKey`** (click the eye icon), and can change it there at any time. Share it only with the café team.
+- **On your PC:** the development key in `backend/src/Cafebee.Api/appsettings.Development.json` (see [Run it](#3-open-it)). It doesn't work on the live site.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/admin-login.jpg" alt="Staff sign-in"><br><sub><b>Sign in</b> with the admin key</sub></td>
+    <td width="50%"><img src="docs/screenshots/admin-overview.jpg" alt="Dashboard overview"><br><sub><b>Overview</b>: today's numbers, best sellers, running low</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-orders.jpg" alt="Order board"><br><sub><b>Orders</b>: move each order along, refreshes every 20 s</sub></td>
+    <td><img src="docs/screenshots/admin-menu.jpg" alt="Menu and stock"><br><sub><b>Menu</b>: live stock, restock, sold-out and bestseller switches</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-bookings.jpg" alt="Bookings"><br><sub><b>Bookings</b>: confirm, cancel, edit, add phone bookings</sub></td>
+    <td><img src="docs/screenshots/admin-overview-dark.jpg" alt="Dashboard in dark mode"><br><sub><b>Dark mode</b> (and four languages) from the rail</sub></td>
+  </tr>
+</table>
+
+### Sections
+
+| Section | What it's for |
+|---|---|
+| **Overview** | Orders and revenue today, orders in progress, bookings to confirm, reviews to approve, unread messages, best sellers, and items **running low** with a Restock button. Tap a number to jump to its section |
+| **Orders** | Every order as a card. Move it along with one button: **Start preparing → Mark ready → Picked up**. Pending orders can be edited or cancelled; cancelling puts the items back into stock |
+| **Bookings** | Upcoming bookings first. **Confirm**, cancel, edit or delete them, and add bookings taken by phone with **New booking** |
+| **Menu** | Every item with its photo, price and **live stock**. Restock with the box icon (anything above 0 puts a sold-out item back on sale right away), switch an item to sold out or bestseller, or edit it |
+| **Categories** | Add, rename, reorder (Position) or delete categories. A category with items can't be deleted |
+| **Reviews** | New reviews wait here. **Approve** to show them on the home page, hide or delete them |
+| **Messages** | The contact form inbox. Reply by email, mark as read, delete |
+
+The badges on the rail count what needs attention: orders in progress, bookings to confirm, reviews to approve, unread messages.
+
+### Everyday tasks
+
+| I want to… | Do this |
+|---|---|
+| Tell a customer their order is ready | **Orders** → the order's card → **Mark ready**. Their tracking page updates within 15 seconds |
+| Restock something that sold out | **Overview → Running low → Restock**, or **Menu** → box icon. Every open menu updates instantly |
+| Take an item off the menu for today | **Menu** → turn off **Available** |
+| Add a new item | **Menu → New item**: photo link, English name and description, category, price, stock. Add the Spanish, Portuguese and French name further down, or leave them empty to show English |
+| Confirm a booking | **Bookings → Confirm** |
+| Publish a review | **Reviews → Approve** |
+| Change the language or theme | The **translate** and **theme** buttons at the bottom of the rail |
 
 ---
 
@@ -190,7 +281,12 @@ Cafebee/
 │       ├── ui/                      # Layout, cart, dialogs, snackbar, animations…
 │       ├── services/                # Open-Meteo weather
 │       ├── admin/                   # Admin API client, form builder, dashboard sections
+│       ├── i18n/                    # Translations (es, pt, fr) and the t() helper
 │       └── pages/                   # One script per page
+├── docs/screenshots/                # Pictures used in this README
+├── tools/
+│   ├── screenshots.mjs              # Retakes the README screenshots (headless Edge/Chrome)
+│   └── i18n-check.mjs               # Checks every interface string is translated
 ├── Dockerfile                       # One image with the API and the website (used by Render)
 ├── render.yaml                      # Render Blueprint: web service, health check, env vars
 └── .github/                         # CI workflow + smoke test script, issue and PR templates
