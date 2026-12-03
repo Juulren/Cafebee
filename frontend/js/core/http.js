@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../config.js";
+import { lang, t } from "../i18n/i18n.js";
 
 /** Error thrown for any non-2xx response. Carries the API's Problem Details. */
 export class ApiError extends Error {
@@ -59,13 +60,15 @@ export class HttpClient {
         method,
         headers: {
           Accept: "application/json",
+          // The API answers in this language (menu items, categories, error messages).
+          "Accept-Language": lang,
           ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
           ...this.#getHeaders(),
         },
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new ApiError("Can't reach the café server. Is the API running?", 0);
+      throw new ApiError(t("Can't reach the café server. Please try again in a moment."), 0);
     }
 
     if (response.status === 204) return null;
@@ -75,7 +78,7 @@ export class HttpClient {
 
     if (!response.ok) {
       throw new ApiError(
-        data?.detail ?? data?.title ?? `Request failed (${response.status})`,
+        data?.detail ?? data?.title ?? t("Request failed ({status})", { status: response.status }),
         response.status,
         normalizeFieldErrors(data?.errors),
       );

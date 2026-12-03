@@ -2,12 +2,13 @@ import { adminApi } from "../session.js";
 import { escapeHtml, formatDateTime } from "../../core/format.js";
 import { confirmDialog } from "../../ui/dialog.js";
 import { toast } from "../../ui/toast.js";
+import { t } from "../../i18n/i18n.js";
 
 let showOnlyUnread = true;
 
 export const messagesView = {
   id: "messages",
-  label: "Messages",
+  label: t("Messages"),
   icon: "mail",
 
   async render(container) {
@@ -17,7 +18,7 @@ export const messagesView = {
 
     container.innerHTML = `
       <div class="panel-toolbar">
-        <div class="chip-row" role="toolbar" aria-label="Filter messages">
+        <div class="chip-row" role="toolbar" aria-label="${t("Filter messages")}">
           <button class="chip" type="button" data-unread="true" aria-pressed="${showOnlyUnread}">Unread <span class="muted">${unread}</span></button>
           <button class="chip" type="button" data-unread="false" aria-pressed="${!showOnlyUnread}">All <span class="muted">${messages.length}</span></button>
         </div>
@@ -35,15 +36,15 @@ export const messagesView = {
               <p>${escapeHtml(m.message)}</p>
               <div class="order-card__actions">
                 <a class="btn btn--sm btn--primary" href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Re: " + m.subject)}">
-                  <span class="material-symbols-rounded" aria-hidden="true">reply</span><span>Reply</span></a>
+                  <span class="material-symbols-rounded" aria-hidden="true">reply</span><span>${t("Reply")}</span></a>
                 <button class="btn btn--sm btn--tonal" type="button" data-action="read">
-                  <span class="material-symbols-rounded" aria-hidden="true">${m.isRead ? "mark_email_unread" : "mark_email_read"}</span><span>${m.isRead ? "Mark unread" : "Mark read"}</span></button>
-                <button class="btn btn--sm btn--text" type="button" data-action="delete" style="--btn-fg:var(--c-error)"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>Delete</span></button>
+                  <span class="material-symbols-rounded" aria-hidden="true">${m.isRead ? "mark_email_unread" : "mark_email_read"}</span><span>${m.isRead ? t("Mark unread") : t("Mark read")}</span></button>
+                <button class="btn btn--sm btn--text" type="button" data-action="delete" style="--btn-fg:var(--c-error)"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>${t("Delete")}</span></button>
               </div>
             </article>`,
               )
               .join("")}</div>`
-          : `<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">inbox</span><h3>Inbox zero</h3><p>No ${showOnlyUnread ? "unread " : ""}messages.</p></div>`
+          : `<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">inbox</span><h3>${t("Inbox zero")}</h3><p>${showOnlyUnread ? t("No unread messages.") : t("No messages.")}</p></div>`
       }`;
 
     const refresh = () => this.render(container);
@@ -61,10 +62,10 @@ export const messagesView = {
       if (button.dataset.action === "read") {
         await adminApi.messages.update(message.id, { isRead: !message.isRead });
       } else {
-        const ok = await confirmDialog({ title: "Delete this message?", message: `From ${message.name}: "${message.subject}". This can't be undone.`, confirmLabel: "Delete", danger: true, icon: "delete" });
+        const ok = await confirmDialog({ title: t("Delete this message?"), message: t("From {name}: “{subject}”. This can't be undone.", { name: message.name, subject: message.subject }), confirmLabel: t("Delete"), danger: true, icon: "delete" });
         if (!ok) return;
         await adminApi.messages.remove(message.id);
-        toast("Message deleted", { icon: "delete" });
+        toast(t("Message deleted"), { icon: "delete" });
       }
       refresh();
     });

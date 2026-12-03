@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../config.js";
+import { t } from "../i18n/i18n.js";
 
 /**
  * Live stock from the server (Server-Sent Events).
@@ -52,7 +53,8 @@ function setStatus(next) {
 
 /** Text and style for a stock level, shared by cards, the item dialog and the cart. */
 export function describeStock(item) {
-  if (!item.isAvailable || item.stock <= 0) return { tone: "out", text: "Sold out · back soon", short: "Sold out" };
-  if (item.stock <= 5) return { tone: "low", text: `Only ${item.stock} left`, short: `${item.stock} left` };
-  return { tone: "ok", text: `${item.stock} in stock`, short: `${item.stock} left` };
+  if (!item.isAvailable || item.stock <= 0) return { tone: "out", text: t("Sold out · back soon"), short: t("Sold out") };
+  const short = t("{count} left", { count: item.stock });
+  if (item.stock <= 5) return { tone: "low", text: t("Only {count} left", { count: item.stock }), short };
+  return { tone: "ok", text: t("{count} in stock", { count: item.stock }), short };
 }

@@ -1,4 +1,5 @@
 import { escapeHtml } from "../core/format.js";
+import { t } from "../i18n/i18n.js";
 
 let host;
 
@@ -46,4 +47,4 @@ export function toast(message, { icon = "check_circle", type = "info", action, d
 }
 
 export const toastError = (error) =>
-  toast(error?.message ?? "Something went wrong. Please try again.", { type: "error", duration: 6000 });
+  toast(error?.message ?? t("Something went wrong. Please try again."), { type: "error", duration: 6000 });

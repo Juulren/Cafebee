@@ -1,3 +1,5 @@
+import { t } from "../i18n/i18n.js";
+
 /**
  * Side sheet (drawer) with scrim, focus handling and Esc to close.
  * Returns { element, body, footer, open(trigger), close() }.
@@ -10,7 +12,7 @@ export function createSheet({ side = "right", title, label, body = "", footer = 
     <section class="sheet__panel" role="dialog" aria-modal="true" aria-label="${label}" tabindex="-1">
       <header class="sheet__header">
         <h2 style="display:flex;align-items:center;gap:8px">${title}</h2>
-        <button class="icon-btn" type="button" data-close aria-label="Close">
+        <button class="icon-btn" type="button" data-close aria-label="${t("Close")}">
           <span class="material-symbols-rounded" aria-hidden="true">close</span>
         </button>
       </header>

@@ -4,6 +4,7 @@ import { initLayout } from "../ui/layout.js";
 import { readForm, showErrors, validateLocally, withLoading, clearErrors } from "../ui/forms.js";
 import { toast } from "../ui/toast.js";
 import { observeReveals } from "../ui/reveal.js";
+import { t } from "../i18n/i18n.js";
 
 renderTiles();
 renderStars();
@@ -12,9 +13,9 @@ initLayout({ page: "contact" });
 function renderTiles() {
   const mapUrl = `https://www.openstreetmap.org/?mlat=${CAFE.location.latitude}&mlon=${CAFE.location.longitude}#map=17/${CAFE.location.latitude}/${CAFE.location.longitude}`;
   const tiles = [
-    { href: CAFE.phoneHref, icon: "call", title: "Call us", text: CAFE.phone, bg: "--c-mint", fg: "--c-on-mint" },
-    { href: `mailto:${CAFE.email}`, icon: "mail", title: "Email", text: CAFE.email, bg: "--c-lavender", fg: "--c-on-lavender" },
-    { href: mapUrl, icon: "location_on", title: "Visit", text: CAFE.address, bg: "--c-peach", fg: "--c-on-peach", external: true },
+    { href: CAFE.phoneHref, icon: "call", title: t("Call us"), text: CAFE.phone, bg: "--c-mint", fg: "--c-on-mint" },
+    { href: `mailto:${CAFE.email}`, icon: "mail", title: t("Email"), text: CAFE.email, bg: "--c-lavender", fg: "--c-on-lavender" },
+    { href: mapUrl, icon: "location_on", title: t("Visit"), text: CAFE.address, bg: "--c-peach", fg: "--c-on-peach", external: true },
     { href: CAFE.socials.instagram, icon: "photo_camera", title: "Instagram", text: "@cafebee", bg: "--c-blush", fg: "--c-on-blush", external: true },
   ];
   document.querySelector("[data-contact-tiles]").innerHTML = tiles
@@ -32,8 +33,8 @@ function renderStars() {
   // Rendered 5 → 1 because the CSS uses row-reverse to highlight "this star and the ones before it".
   document.querySelector("[data-stars]").innerHTML = [5, 4, 3, 2, 1]
     .map(
-      (n) => `<input type="radio" id="star-${n}" name="rating" value="${n}" required data-error="Choose 1 to 5 stars." aria-label="${n} star${n > 1 ? "s" : ""}">
-        <label for="star-${n}" class="material-symbols-rounded icon-filled" title="${n} star${n > 1 ? "s" : ""}" aria-hidden="true">star</label>`,
+      (n) => `<input type="radio" id="star-${n}" name="rating" value="${n}" required data-error="Choose 1 to 5 stars." aria-label="${n === 1 ? t("1 star") : t("{count} stars", { count: n })}">
+        <label for="star-${n}" class="material-symbols-rounded icon-filled" title="${n === 1 ? t("1 star") : t("{count} stars", { count: n })}" aria-hidden="true">star</label>`,
     )
     .join("");
 }
@@ -47,7 +48,7 @@ contactForm.addEventListener("submit", (event) => {
     try {
       const data = readForm(contactForm);
       await contactApi.send(data);
-      showThanks(contactForm, "Message sent!", `Thanks, ${data.name.split(" ")[0]}. We'll write back to ${data.email} within a day.`, "mark_email_read");
+      showThanks(contactForm, t("Message sent!"), t("Thanks, {name}. We'll write back to {email} within a day.", { name: data.name.split(" ")[0], email: data.email }), "mark_email_read");
     } catch (error) {
       showErrors(contactForm, error);
     }
@@ -63,7 +64,7 @@ reviewForm.addEventListener("submit", (event) => {
     try {
       const data = readForm(reviewForm);
       await reviewsApi.submit({ authorName: data.authorName, rating: Number(data.rating), comment: data.comment });
-      showThanks(reviewForm, "Thank you for your review!", "It will appear on our home page once our team has had a look.", "favorite");
+      showThanks(reviewForm, t("Thank you for your review!"), t("It will appear on our home page once our team has had a look."), "favorite");
     } catch (error) {
       showErrors(reviewForm, error);
     }
@@ -77,7 +78,7 @@ function showThanks(form, title, message, icon) {
   box.innerHTML = `
     <span class="check material-symbols-rounded" aria-hidden="true">${icon}</span>
     <h3 style="margin:0"></h3><p class="muted" style="margin:0"></p>
-    <button class="btn btn--tonal" type="button">Send another</button>`;
+    <button class="btn btn--tonal" type="button">${t("Send another")}</button>`;
   box.querySelector("h3").textContent = title;
   box.querySelector("p").textContent = message;
   form.hidden = true;

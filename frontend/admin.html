@@ -9,6 +9,11 @@
     // Sets the theme before the page is drawn, so there's no flash. See js/ui/theme.js.
     document.documentElement.dataset.theme = localStorage.getItem("cafebee.theme") ||
       (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    // Hide the page for a moment while it's translated, so English text doesn't flash (js/i18n/i18n.js).
+    if ((localStorage.getItem("cafebee.lang") || navigator.language || "en").slice(0, 2) !== "en") {
+      document.documentElement.classList.add("i18n-pending");
+      setTimeout(() => document.documentElement.classList.remove("i18n-pending"), 1500);
+    }
   </script>
   <meta name="theme-color" content="#fff3e6">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -30,17 +35,20 @@
     <div class="blob blob--honey" style="width:420px;height:420px;top:-120px;right:-80px"></div>
     <div class="blob blob--lavender" style="width:320px;height:320px;bottom:-100px;left:-80px;animation-delay:-5s"></div>
     <div class="login__card" style="position:relative">
+      <button class="icon-btn lang-btn" type="button" data-login-lang style="position:absolute;top:16px;right:64px">
+        <span class="material-symbols-rounded" aria-hidden="true">translate</span><span data-lang-code data-i18n-skip>EN</span>
+      </button>
       <button class="icon-btn" type="button" data-login-theme aria-label="Switch theme" style="position:absolute;top:16px;right:16px">
         <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
       </button>
-      <a class="brand" href="index.html"><span data-logo></span><span class="brand__name">Cafe<b>bee</b></span></a>
+      <a class="brand" href="index.html" data-i18n-skip><span data-logo></span><span class="brand__name">Cafe<b>bee</b></span></a>
       <h1 style="font-size:var(--fs-2xl);margin-bottom:var(--space-2)">Staff sign in</h1>
       <p class="muted">Manage orders, bookings, the menu, reviews and messages.</p>
       <form class="form-grid" novalidate>
         <div class="field">
           <input class="field__input" id="admin-key" name="key" type="password" placeholder=" " required autocomplete="current-password" data-error="Enter the admin key.">
           <label class="field__label" for="admin-key">Admin key</label>
-          <span class="field__hint">Set in <code>Admin:ApiKey</code> (see the README).</span>
+          <span class="field__hint" data-i18n-html>On the live site it's in Render → <code>Admin__ApiKey</code> (see the README).</span>
           <span class="field__error"></span>
         </div>
         <div class="form-alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>

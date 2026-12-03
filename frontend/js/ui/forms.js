@@ -1,4 +1,5 @@
 import { ApiError } from "../core/http.js";
+import { t } from "../i18n/i18n.js";
 
 /** Reads a form into a plain object. Numbers stay numbers when the input is type="number". */
 export function readForm(form) {
@@ -38,15 +39,17 @@ export function showErrors(form, error) {
     if (!field) continue;
     field.classList.add("has-error");
     const slot = field.querySelector(".field__error");
-    if (slot) slot.textContent = message;
+    // Prefer the field's own (translated) message over the API's English validation text.
+    const own = form.elements[name].dataset?.error;
+    if (slot) slot.textContent = own ? t(own) : message;
     shownOnField = true;
   }
 
   const alert = form.querySelector(".form-alert");
   if (alert) {
     alert.querySelector("span:last-child").textContent = shownOnField
-      ? "Please check the highlighted fields."
-      : (error?.message ?? "Something went wrong. Please try again.");
+      ? t("Please check the highlighted fields.")
+      : (error?.message ?? t("Something went wrong. Please try again."));
     alert.hidden = false;
   }
 
@@ -63,7 +66,7 @@ export function validateLocally(form) {
     if (field) {
       field.classList.add("has-error");
       const slot = field.querySelector(".field__error");
-      if (slot) slot.textContent = el.dataset.error ?? el.validationMessage;
+      if (slot) slot.textContent = el.dataset.error ? t(el.dataset.error) : el.validationMessage;
     }
     firstInvalid ??= el;
   }

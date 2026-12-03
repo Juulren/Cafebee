@@ -5,6 +5,7 @@ import { describeStock } from "../core/stockFeed.js";
 import { createSheet } from "./sheet.js";
 import { readForm, showErrors, validateLocally, withLoading, clearErrors } from "./forms.js";
 import { toast } from "./toast.js";
+import { t } from "../i18n/i18n.js";
 
 export const LAST_ORDER_KEY = "cafebee.lastOrder";
 
@@ -16,37 +17,37 @@ let sheet;
  */
 export function initCartSheet() {
   sheet = createSheet({
-    title: `<span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span>Your order`,
-    label: "Your order",
+    title: `<span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span>${t("Your order")}`,
+    label: t("Your order"),
     body: `
       <div class="checkout-step" data-step="cart"><div data-cart-lines></div></div>
 
       <form class="checkout-step" data-step="checkout" novalidate hidden>
-        <p class="muted">We'll call your name when it's ready. Pay at the counter.</p>
+        <p class="muted">${t("We'll call your name when it's ready. Pay at the counter.")}</p>
         <div class="form-grid">
           <div class="field">
             <input class="field__input" id="co-name" name="customerName" placeholder=" " required minlength="2" maxlength="80" autocomplete="name" data-error="Tell us your name.">
-            <label class="field__label" for="co-name">Your name</label>
+            <label class="field__label" for="co-name">${t("Your name")}</label>
             <span class="field__error"></span>
           </div>
           <div class="field">
             <input class="field__input" id="co-phone" name="customerPhone" type="tel" placeholder=" " required maxlength="30" autocomplete="tel" data-error="We need a phone number in case something changes.">
-            <label class="field__label" for="co-phone">Phone</label>
+            <label class="field__label" for="co-phone">${t("Phone")}</label>
             <span class="field__error"></span>
           </div>
-          <div class="segmented" role="radiogroup" aria-label="Order type">
-            <label><input type="radio" name="type" value="TakeAway" checked><span><span class="material-symbols-rounded" aria-hidden="true">takeout_dining</span>Take away</span></label>
-            <label><input type="radio" name="type" value="DineIn"><span><span class="material-symbols-rounded" aria-hidden="true">table_restaurant</span>Dine in</span></label>
+          <div class="segmented" role="radiogroup" aria-label="${t("Order type")}">
+            <label><input type="radio" name="type" value="TakeAway" checked><span><span class="material-symbols-rounded" aria-hidden="true">takeout_dining</span>${t("Take away")}</span></label>
+            <label><input type="radio" name="type" value="DineIn"><span><span class="material-symbols-rounded" aria-hidden="true">table_restaurant</span>${t("Dine in")}</span></label>
           </div>
           <div class="field" data-table-field hidden>
             <input class="field__input" id="co-table" name="tableNumber" type="number" min="1" max="50" placeholder=" " data-error="Enter a table number from 1 to 50.">
-            <label class="field__label" for="co-table">Table number</label>
-            <span class="field__hint">It's on the little bee sign on your table.</span>
+            <label class="field__label" for="co-table">${t("Table number")}</label>
+            <span class="field__hint">${t("It's on the little bee sign on your table.")}</span>
             <span class="field__error"></span>
           </div>
           <div class="field">
             <textarea class="field__input" id="co-notes" name="notes" placeholder=" " maxlength="300"></textarea>
-            <label class="field__label" for="co-notes">Notes (oat milk, no sugar…)</label>
+            <label class="field__label" for="co-notes">${t("Notes (oat milk, no sugar…)")}</label>
             <span class="field__error"></span>
           </div>
           <div class="form-alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
@@ -107,9 +108,9 @@ function renderLines() {
     host.innerHTML = `
       <div class="empty-state">
         <span class="material-symbols-rounded" aria-hidden="true">local_cafe</span>
-        <h3>Your order is empty</h3>
-        <p>Pick something from the menu. We'll have it ready in minutes.</p>
-        <a class="btn btn--honey" href="menu.html">Browse the menu</a>
+        <h3>${t("Your order is empty")}</h3>
+        <p>${t("Pick something from the menu. We'll have it ready in minutes.")}</p>
+        <a class="btn btn--honey" href="menu.html">${t("Browse the menu")}</a>
       </div>`;
     if (currentStep === "checkout") showStep("cart");
     return;
@@ -122,17 +123,17 @@ function renderLines() {
         <img src="${escapeHtml(line.imageUrl)}" alt="" loading="lazy">
         <div>
           <p class="cart-line__name">${escapeHtml(line.name)}</p>
-          <span class="cart-line__price">${formatMoney(line.price)} each</span>
+          <span class="cart-line__price">${t("{price} each", { price: formatMoney(line.price) })}</span>
           ${lineProblem(line) ? `<span class="cart-line__warning">${lineProblem(line)}</span>` : lineNote(line)}
         </div>
         <div class="cart-line__side">
           <strong>${formatMoney(line.price * line.quantity)}</strong>
           <div class="qty">
-            <button class="icon-btn icon-btn--sm" type="button" data-action="dec" aria-label="One less ${escapeHtml(line.name)}">
+            <button class="icon-btn icon-btn--sm" type="button" data-action="dec" aria-label="${t("One less {name}", { name: escapeHtml(line.name) })}">
               <span class="material-symbols-rounded" aria-hidden="true">${line.quantity === 1 ? "delete" : "remove"}</span>
             </button>
             <span class="qty__value" aria-live="polite">${line.quantity}</span>
-            <button class="icon-btn icon-btn--sm" type="button" data-action="inc" aria-label="One more ${escapeHtml(line.name)}" ${line.stock != null && line.quantity >= line.stock ? "disabled" : ""}>
+            <button class="icon-btn icon-btn--sm" type="button" data-action="inc" aria-label="${t("One more {name}", { name: escapeHtml(line.name) })}" ${line.stock != null && line.quantity >= line.stock ? "disabled" : ""}>
               <span class="material-symbols-rounded" aria-hidden="true">add</span>
             </button>
           </div>
@@ -149,20 +150,20 @@ function renderFooter() {
   const blocked = cart.problems.length > 0;
   if (currentStep === "cart" && !cart.isEmpty) {
     footer.innerHTML = `
-      <div class="cart-total"><span>Total</span><span class="price">${formatMoney(cart.total)}</span></div>
-      ${blocked ? `<p class="cart-blocked"><span class="material-symbols-rounded" aria-hidden="true">info</span>Remove or lower the marked items to continue.</p>` : ""}
+      <div class="cart-total"><span>${t("Total")}</span><span class="price">${formatMoney(cart.total)}</span></div>
+      ${blocked ? `<p class="cart-blocked"><span class="material-symbols-rounded" aria-hidden="true">info</span>${t("Remove or lower the marked items to continue.")}</p>` : ""}
       <button class="btn btn--primary btn--lg btn--block" type="button" data-action="checkout" ${blocked ? "disabled" : ""}>
-        <span>Checkout</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        <span>${t("Checkout")}</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
       </button>`;
   } else if (currentStep === "checkout") {
     footer.innerHTML = `
-      <div class="cart-total"><span>${cart.count} item${cart.count === 1 ? "" : "s"}</span><span class="price">${formatMoney(cart.total)}</span></div>
+      <div class="cart-total"><span>${cart.count === 1 ? t("1 item") : t("{count} items", { count: cart.count })}</span><span class="price">${formatMoney(cart.total)}</span></div>
       <div style="display:flex;gap:var(--space-2)">
-        <button class="btn btn--outlined" type="button" data-action="back"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span>Back</span></button>
-        <button class="btn btn--primary btn--block" type="button" data-action="place" ${blocked ? "disabled" : ""}><span>Place order</span></button>
+        <button class="btn btn--outlined" type="button" data-action="back"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span>${t("Back")}</span></button>
+        <button class="btn btn--primary btn--block" type="button" data-action="place" ${blocked ? "disabled" : ""}><span>${t("Place order")}</span></button>
       </div>`;
   } else if (currentStep === "done") {
-    footer.innerHTML = `<button class="btn btn--tonal btn--block" type="button" data-close>Keep browsing</button>`;
+    footer.innerHTML = `<button class="btn btn--tonal btn--block" type="button" data-close>${t("Keep browsing")}</button>`;
   } else {
     footer.innerHTML = "";
   }
@@ -178,9 +179,9 @@ function onLineAction(event) {
   if (button.dataset.action === "dec") {
     if (current.quantity === 1) {
       cart.remove(id);
-      toast(`${current.name} removed`, {
+      toast(t("{name} removed", { name: current.name }), {
         icon: "delete",
-        action: { label: "Undo", onClick: () => cart.add(current, current.quantity) },
+        action: { label: t("Undo"), onClick: () => cart.add(current, current.quantity) },
       });
     } else {
       cart.setQuantity(id, current.quantity - 1);
@@ -232,12 +233,12 @@ function showDone(order) {
   done.innerHTML = `
     <div class="success-box">
       <span class="check material-symbols-rounded" aria-hidden="true">check</span>
-      <h3 style="margin:0">Thanks, ${escapeHtml(order.customerName.split(" ")[0])}!</h3>
-      <p class="muted" style="margin:0">Your order is in. Show this code at the counter or use it to follow your order.</p>
+      <h3 style="margin:0">${t("Thanks, {name}!", { name: escapeHtml(order.customerName.split(" ")[0]) })}</h3>
+      <p class="muted" style="margin:0">${t("Your order is in. Show this code at the counter or use it to follow your order.")}</p>
       <span class="code">${escapeHtml(order.trackingCode)}</span>
-      <p style="margin:0"><strong>${formatMoney(order.total)}</strong> · ${order.type === "DineIn" ? `Table ${order.tableNumber}` : "Take away"}</p>
+      <p style="margin:0"><strong>${formatMoney(order.total)}</strong> · ${order.type === "DineIn" ? t("Table {number}", { number: order.tableNumber }) : t("Take away")}</p>
       <a class="btn btn--honey" href="track.html?code=${encodeURIComponent(order.trackingCode)}">
-        <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span><span>Track my order</span>
+        <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span><span>${t("Track my order")}</span>
       </a>
     </div>`;
   showStep("done");
@@ -245,8 +246,8 @@ function showDone(order) {
 
 /** Why a line can't be ordered as it is, or "" when it's fine. */
 function lineProblem(line) {
-  if (line.isAvailable === false) return "Sold out. Please remove it.";
-  if (line.stock != null && line.quantity > line.stock) return `Only ${line.stock} left. Please lower the quantity.`;
+  if (line.isAvailable === false) return t("Sold out. Please remove it.");
+  if (line.stock != null && line.quantity > line.stock) return t("Only {count} left. Please lower the quantity.", { count: line.stock });
   return "";
 }
 

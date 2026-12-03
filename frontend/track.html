@@ -9,6 +9,11 @@
     // Sets the theme before the page is drawn, so there's no flash. See js/ui/theme.js.
     document.documentElement.dataset.theme = localStorage.getItem("cafebee.theme") ||
       (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    // Hide the page for a moment while it's translated, so English text doesn't flash (js/i18n/i18n.js).
+    if ((localStorage.getItem("cafebee.lang") || navigator.language || "en").slice(0, 2) !== "en") {
+      document.documentElement.classList.add("i18n-pending");
+      setTimeout(() => document.documentElement.classList.remove("i18n-pending"), 1500);
+    }
   </script>
   <meta name="theme-color" content="#fff8f1">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">

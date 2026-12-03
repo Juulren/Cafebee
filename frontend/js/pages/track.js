@@ -3,6 +3,7 @@ import { escapeHtml, formatDateTime, formatMoney } from "../core/format.js";
 import { initLayout } from "../ui/layout.js";
 import { LAST_ORDER_KEY } from "../ui/cartSheet.js";
 import { showErrors, validateLocally, withLoading } from "../ui/forms.js";
+import { t } from "../i18n/i18n.js";
 
 initLayout({ page: "track" });
 
@@ -12,18 +13,18 @@ const REFRESH_MS = 15000;
 let timer;
 
 const STEPS = [
-  { status: "Pending", label: "Received", icon: "receipt_long" },
-  { status: "Preparing", label: "Preparing", icon: "coffee_maker" },
-  { status: "Ready", label: "Ready", icon: "notifications_active" },
-  { status: "Completed", label: "Picked up", icon: "done_all" },
+  { status: "Pending", label: t("Received"), icon: "receipt_long" },
+  { status: "Preparing", label: t("Preparing"), icon: "coffee_maker" },
+  { status: "Ready", label: t("Ready"), icon: "notifications_active" },
+  { status: "Completed", label: t("Picked up"), icon: "done_all" },
 ];
 
 const MESSAGES = {
-  Pending: "We've got your order. A barista will start on it in a moment.",
-  Preparing: "Your order is being made right now.",
-  Ready: "Your order is ready! Come to the counter and say your name.",
-  Completed: "Enjoy! Thanks for visiting Cafebee.",
-  Cancelled: "This order was cancelled. Ask at the counter if you think this is a mistake.",
+  Pending: t("We've got your order. A barista will start on it in a moment."),
+  Preparing: t("Your order is being made right now."),
+  Ready: t("Your order is ready! Come to the counter and say your name."),
+  Completed: t("Enjoy! Thanks for visiting Cafebee."),
+  Cancelled: t("This order was cancelled. Ask at the counter if you think this is a mistake."),
 };
 
 // Prefill from ?code=… or from the last order placed on this device.
@@ -51,7 +52,7 @@ async function track(rawCode, { quiet = false } = {}) {
     }
   } catch (error) {
     result.innerHTML = "";
-    if (error.status === 404) error.message = "We couldn't find an order with that code. Check it and try again.";
+    if (error.status === 404) error.message = t("We couldn't find an order with that code. Check it and try again.");
     showErrors(form, error);
   }
 }
@@ -74,18 +75,18 @@ function render(order, quiet) {
   result.innerHTML = `
     <div class="${quiet ? "" : "checkout-step"}" style="margin-top:var(--space-5)">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);align-items:baseline">
-        <h2 style="font-size:var(--fs-xl);margin:0">Order <span class="code" style="font-size:var(--fs-md)">${escapeHtml(order.trackingCode)}</span></h2>
-        <span class="muted">${escapeHtml(order.customerFirstName)} · ${order.type === "DineIn" ? "Dine in" : "Take away"} · ${formatDateTime(order.createdAt)}</span>
+        <h2 style="font-size:var(--fs-xl);margin:0">${t("Order")} <span class="code" style="font-size:var(--fs-md)">${escapeHtml(order.trackingCode)}</span></h2>
+        <span class="muted">${escapeHtml(order.customerFirstName)} · ${order.type === "DineIn" ? t("Dine in") : t("Take away")} · ${formatDateTime(order.createdAt)}</span>
       </div>
-      ${cancelled ? "" : `<ol class="status-stepper" aria-label="Order progress">${steps}</ol>`}
+      ${cancelled ? "" : `<ol class="status-stepper" aria-label="${t("Order progress")}">${steps}</ol>`}
       <div class="status-banner" style="${bannerStyle};${cancelled ? "margin-top:var(--space-5)" : ""}">
         <span class="material-symbols-rounded" aria-hidden="true">${cancelled ? "cancel" : STEPS[currentIndex].icon}</span>
         <span>${MESSAGES[order.status]}</span>
       </div>
       <ul class="order-lines" style="margin-top:var(--space-5)">
         ${order.items.map((i) => `<li><span>${i.quantity} × ${escapeHtml(i.menuItemName)}</span><span>${formatMoney(i.subtotal)}</span></li>`).join("")}
-        <li style="border:0;font-weight:800"><span>Total</span><span class="price" style="font-size:var(--fs-lg)">${formatMoney(order.total)}</span></li>
+        <li style="border:0;font-weight:800"><span>${t("Total")}</span><span class="price" style="font-size:var(--fs-lg)">${formatMoney(order.total)}</span></li>
       </ul>
-      ${cancelled || order.status === "Completed" ? "" : `<p class="muted" style="margin:var(--space-3) 0 0;font-size:var(--fs-sm)"><span class="material-symbols-rounded" style="font-size:16px;vertical-align:-3px" aria-hidden="true">autorenew</span> Updates every 15 seconds</p>`}
+      ${cancelled || order.status === "Completed" ? "" : `<p class="muted" style="margin:var(--space-3) 0 0;font-size:var(--fs-sm)"><span class="material-symbols-rounded" style="font-size:16px;vertical-align:-3px" aria-hidden="true">autorenew</span> ${t("Updates every 15 seconds")}</p>`}
     </div>`;
 }

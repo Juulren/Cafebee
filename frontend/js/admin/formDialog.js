@@ -1,6 +1,7 @@
 import { escapeHtml } from "../core/format.js";
 import { openDialog, closeDialog } from "../ui/dialog.js";
 import { showErrors, validateLocally, withLoading } from "../ui/forms.js";
+import { t } from "../i18n/i18n.js";
 
 /**
  * Builds a create/edit dialog from a list of fields, so every resource reuses the same form code.
@@ -12,7 +13,7 @@ import { showErrors, validateLocally, withLoading } from "../ui/forms.js";
  *   onSubmit: async (values) => api.create(values),   // throw to show API errors in the form
  * }) -> Promise<boolean>  (true when saved)
  */
-export function openFormDialog({ title, icon = "edit", fields, values = {}, submitLabel = "Save", onSubmit }) {
+export function openFormDialog({ title, icon = "edit", fields, values = {}, submitLabel = t("Save"), onSubmit }) {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "dialog form-dialog";
@@ -22,14 +23,14 @@ export function openFormDialog({ title, icon = "edit", fields, values = {}, subm
         <div class="dialog__header">
           <h2 style="display:flex;align-items:center;gap:8px;font-size:var(--fs-xl);margin:0">
             <span class="material-symbols-rounded" aria-hidden="true">${icon}</span>${escapeHtml(title)}</h2>
-          <button class="icon-btn" type="button" data-close-dialog aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+          <button class="icon-btn" type="button" data-close-dialog aria-label="${t("Close")}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
         </div>
         <div class="dialog__body">
           ${renderFields(fields, values)}
           <div class="form-alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></div>
         </div>
         <div class="dialog__actions">
-          <button class="btn btn--text" type="button" data-close-dialog>Cancel</button>
+          <button class="btn btn--text" type="button" data-close-dialog>${t("Cancel")}</button>
           <button class="btn btn--primary" type="submit"><span>${escapeHtml(submitLabel)}</span></button>
         </div>
       </form>`;
@@ -105,10 +106,10 @@ function renderField(field, values) {
     field.step !== undefined ? `step="${field.step}"` : "",
     field.maxLength ? `maxlength="${field.maxLength}"` : "",
     field.minLength ? `minlength="${field.minLength}"` : "",
-    field.error ? `data-error="${escapeHtml(field.error)}"` : "",
+    field.error ? `data-error="${escapeHtml(field.raw ? field.error : t(field.error))}"` : "",
   ].join(" ");
-  const hint = field.hint ? `<span class="field__hint">${escapeHtml(field.hint)}</span>` : "";
-  const label = `<label class="field__label" for="${id}">${escapeHtml(field.label)}</label>`;
+  const hint = field.hint ? `<span class="field__hint">${escapeHtml(field.raw ? field.hint : t(field.hint))}</span>` : "";
+  const label = `<label class="field__label" for="${id}">${escapeHtml(field.raw ? field.label : t(field.label))}</label>`;
   const wrap = (input) =>
     `<div class="field" data-field="${field.name}">${input}${label}${hint}<span class="field__error"></span></div>`;
 
@@ -117,13 +118,13 @@ function renderField(field, values) {
       return wrap(`<textarea class="field__input" placeholder=" " ${attrs}>${escapeHtml(value)}</textarea>`);
     case "select":
       return wrap(`<select class="field__input" ${attrs}>
-        ${field.placeholder ? `<option value="">${escapeHtml(field.placeholder)}</option>` : ""}
-        ${field.options.map((o) => `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
+        ${field.placeholder ? `<option value="">${escapeHtml(t(field.placeholder))}</option>` : ""}
+        ${field.options.map((o) => `<option value="${escapeHtml(o.value)}" ${String(o.value) === String(value) ? "selected" : ""}>${escapeHtml(field.translateOptions === false ? o.label : t(o.label))}</option>`).join("")}
       </select>`);
     case "switches":
       return `<div class="toggle-row">${field.options
         .map(
-          (o) => `<label class="switch"><input type="checkbox" name="${o.name}" ${values[o.name] ?? o.default ? "checked" : ""}> ${escapeHtml(o.label)}</label>`,
+          (o) => `<label class="switch"><input type="checkbox" name="${o.name}" ${values[o.name] ?? o.default ? "checked" : ""}> ${escapeHtml(t(o.label))}</label>`,
         )
         .join("")}</div>`;
     case "image":

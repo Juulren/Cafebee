@@ -3,6 +3,7 @@ import { describeStock } from "../core/stockFeed.js";
 import { cart } from "../core/cart.js";
 import { openDialog, closeDialog } from "./dialog.js";
 import { addToCart } from "./menuCard.js";
+import { t } from "../i18n/i18n.js";
 
 let dialog;
 let current;
@@ -18,10 +19,10 @@ export function openItemDialog(item) {
     `<img src="${escapeHtml(item.imageUrl.replace("w=800", "w=1200"))}" alt="${escapeHtml(item.name)}">`;
   dialog.querySelector("[data-meta]").innerHTML = [
     `<span class="pill pill--lavender">${escapeHtml(item.categoryName)}</span>`,
-    item.isFeatured ? `<span class="pill pill--honey"><span class="material-symbols-rounded icon-filled" aria-hidden="true">star</span>Bestseller</span>` : "",
-    item.isVegan ? `<span class="pill pill--mint"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Vegan</span>` : "",
-    item.calories != null ? `<span class="pill pill--sky"><span class="material-symbols-rounded" aria-hidden="true">local_fire_department</span>${item.calories} kcal</span>` : "",
-    item.isAvailable ? "" : `<span class="pill pill--error">Sold out today</span>`,
+    item.isFeatured ? `<span class="pill pill--honey"><span class="material-symbols-rounded icon-filled" aria-hidden="true">star</span>${t("Bestseller")}</span>` : "",
+    item.isVegan ? `<span class="pill pill--mint"><span class="material-symbols-rounded" aria-hidden="true">eco</span>${t("Vegan")}</span>` : "",
+    item.calories != null ? `<span class="pill pill--sky"><span class="material-symbols-rounded" aria-hidden="true">local_fire_department</span>${t("{count} kcal", { count: item.calories })}</span>` : "",
+    item.isAvailable ? "" : `<span class="pill pill--error">${t("Sold out today")}</span>`,
   ].join("");
   dialog.querySelector("[data-title]").textContent = item.name;
   dialog.querySelector("[data-desc]").textContent = item.description;
@@ -42,7 +43,7 @@ function createDialog() {
   el.className = "dialog";
   el.setAttribute("aria-labelledby", "item-dialog-title");
   el.innerHTML = `
-    <button class="icon-btn dialog__close" type="button" data-close-dialog aria-label="Close">
+    <button class="icon-btn dialog__close" type="button" data-close-dialog aria-label="${t("Close")}">
       <span class="material-symbols-rounded" aria-hidden="true">close</span>
     </button>
     <div class="item-dialog__media" data-media></div>
@@ -57,9 +58,9 @@ function createDialog() {
     </div>
     <div class="dialog__actions" style="justify-content:space-between;align-items:center">
       <div class="qty" data-qty-row>
-        <button class="icon-btn icon-btn--sm" type="button" data-qty="-1" aria-label="One less"><span class="material-symbols-rounded" aria-hidden="true">remove</span></button>
+        <button class="icon-btn icon-btn--sm" type="button" data-qty="-1" aria-label="${t("One less")}"><span class="material-symbols-rounded" aria-hidden="true">remove</span></button>
         <span class="qty__value" data-qty-value aria-live="polite">1</span>
-        <button class="icon-btn icon-btn--sm" type="button" data-qty="1" aria-label="One more"><span class="material-symbols-rounded" aria-hidden="true">add</span></button>
+        <button class="icon-btn icon-btn--sm" type="button" data-qty="1" aria-label="${t("One more")}"><span class="material-symbols-rounded" aria-hidden="true">add</span></button>
       </div>
       <button class="btn btn--primary" type="button" data-add style="flex:1;max-width:280px"></button>
     </div>`;
@@ -98,10 +99,10 @@ function update() {
   const add = dialog.querySelector("[data-add]");
   add.disabled = !canAdd;
   if (current.isAvailable && room <= 0) {
-    add.innerHTML = `<span>All ${current.stock} left are in your order</span>`;
+    add.innerHTML = `<span>${t("All {count} left are in your order", { count: current.stock })}</span>`;
     return;
   }
   add.innerHTML = current.isAvailable
-    ? `<span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span><span>Add · ${formatMoney(current.price * quantity)}</span>`
-    : `<span>Sold out today</span>`;
+    ? `<span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span><span>${t("Add · {total}", { total: formatMoney(current.price * quantity) })}</span>`
+    : `<span>${t("Sold out today")}</span>`;
 }

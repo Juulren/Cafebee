@@ -4,6 +4,7 @@ import { initLayout } from "../ui/layout.js";
 import { renderMenuCard, renderSkeletonCards, wireMenuCards, applyStockToCards } from "../ui/menuCard.js";
 import { onStockChange, onStockStatus } from "../core/stockFeed.js";
 import { openItemDialog } from "../ui/itemDialog.js";
+import { t } from "../i18n/i18n.js";
 
 initLayout({ page: "menu" });
 
@@ -44,13 +45,14 @@ async function load() {
     onStockChange((changes) => {
       const changed = applyStockToCards(els.menu, itemsById, changes);
       // A sold-out item can disappear from "vegan only"-style filters later; for now just refresh counts.
-      if (changed.length) els.status.textContent = changed.map((i) => `${i.name}: ${i.isAvailable ? `${i.stock} left` : "sold out"}`).join(", ");
+      if (changed.length) els.status.textContent = changed.map((i) => `${i.name}: ${i.isAvailable ? t("{count} left", { count: i.stock }) : t("Sold out")}`).join(", ");
     });
   } catch (error) {
     els.menu.innerHTML = `<div class="empty-state">
       <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
-      <h3>The menu didn't load</h3><p>${escapeHtml(error.message)}</p>
-      <button class="btn btn--tonal" type="button" onclick="location.reload()">Try again</button></div>`;
+      <h3>${t("The menu didn't load")}</h3><p>${escapeHtml(error.message)}</p>
+      <button class="btn btn--tonal" type="button" data-reload>${t("Try again")}</button></div>`;
+    els.menu.querySelector("[data-reload]").addEventListener("click", () => location.reload());
   }
 }
 
@@ -60,7 +62,7 @@ function renderChips() {
       <span class="material-symbols-rounded" aria-hidden="true">${icon}</span>${escapeHtml(label)}
     </button>`;
   els.chips.innerHTML =
-    chip(null, "All", "apps") + categories.map((c) => chip(c.id, c.name, c.icon)).join("");
+    chip(null, t("All"), "apps") + categories.map((c) => chip(c.id, c.name, c.icon)).join("");
 }
 
 function filteredItems() {
@@ -77,14 +79,14 @@ function filteredItems() {
 function render(animate = true) {
   const update = () => {
     const visible = filteredItems();
-    els.status.textContent = `${visible.length} item${visible.length === 1 ? "" : "s"} shown`;
+    els.status.textContent = t("{count} items shown", { count: visible.length });
 
     if (!visible.length) {
       els.menu.innerHTML = `<div class="empty-state">
         <span class="material-symbols-rounded" aria-hidden="true">search_off</span>
-        <h3>Nothing matches that</h3>
-        <p>Try another word or clear the filters.</p>
-        <button class="btn btn--tonal" type="button" data-clear>Clear filters</button></div>`;
+        <h3>${t("Nothing matches that")}</h3>
+        <p>${t("Try another word or clear the filters.")}</p>
+        <button class="btn btn--tonal" type="button" data-clear>${t("Clear filters")}</button></div>`;
       return;
     }
 
@@ -179,5 +181,5 @@ const live = document.querySelector("[data-live]");
 onStockStatus((status) => {
   live.dataset.status = status;
   live.querySelector("[data-live-text]").textContent =
-    status === "live" ? "Live stock" : status === "reconnecting" ? "Reconnecting…" : "Connecting…";
+    status === "live" ? t("Live stock") : status === "reconnecting" ? t("Reconnecting…") : t("Connecting…");
 });

@@ -1,4 +1,5 @@
 import { escapeHtml } from "../core/format.js";
+import { t } from "../i18n/i18n.js";
 
 /** Opens a native <dialog> with the enter animation. Closes on backdrop click. */
 export function openDialog(dialog) {
@@ -38,7 +39,7 @@ export function closeDialog(dialog, returnValue) {
 }
 
 /** Material confirm dialog. Resolves true/false. */
-export function confirmDialog({ title, message, confirmLabel = "Confirm", danger = false, icon = "help" }) {
+export function confirmDialog({ title, message, confirmLabel = t("Confirm"), danger = false, icon = "help" }) {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "dialog";
@@ -52,7 +53,7 @@ export function confirmDialog({ title, message, confirmLabel = "Confirm", danger
       </div>
       <div class="dialog__body"><p class="muted" style="margin:0">${escapeHtml(message)}</p></div>
       <div class="dialog__actions">
-        <button class="btn btn--text" type="button" data-answer="no">Cancel</button>
+        <button class="btn btn--text" type="button" data-answer="no">${t("Cancel")}</button>
         <button class="btn ${danger ? "btn--danger" : "btn--primary"}" type="button" data-answer="yes">${escapeHtml(confirmLabel)}</button>
       </div>`;
     document.body.append(dialog);

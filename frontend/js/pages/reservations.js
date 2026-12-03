@@ -5,6 +5,7 @@ import { initLayout } from "../ui/layout.js";
 import { readForm, showErrors, validateLocally, withLoading, clearErrors } from "../ui/forms.js";
 import { confirmDialog } from "../ui/dialog.js";
 import { toast } from "../ui/toast.js";
+import { t } from "../i18n/i18n.js";
 
 initLayout({ page: "reservations" });
 document.querySelectorAll("[data-photo]").forEach((img) => (img.src = photo(PHOTOS[img.dataset.photo], 1600)));
@@ -37,7 +38,7 @@ function renderTimeSlots() {
   for (let m = toMin(firstSlot); m <= toMin(lastSlot); m += stepMinutes) {
     const value = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
     const past = isToday && m <= nowMin + 15;
-    options.push(`<option value="${value}" ${past ? "disabled" : ""}>${formatTime(value)}${past ? " (passed)" : ""}</option>`);
+    options.push(`<option value="${value}" ${past ? "disabled" : ""}>${formatTime(value)}${past ? ` ${t("(passed)")}` : ""}</option>`);
   }
   timeSelect.innerHTML = options.join("");
 
@@ -62,7 +63,7 @@ document.querySelectorAll("[data-party]").forEach((button) =>
     partyInput.value = next;
     partyValue.textContent = next;
     if (next === maxPartySize && Number(button.dataset.party) > 0) {
-      toast(`For more than ${maxPartySize} guests, please contact us.`, { icon: "groups" });
+      toast(t("For more than {count} guests, please contact us.", { count: maxPartySize }), { icon: "groups" });
     }
   }),
 );
@@ -96,11 +97,11 @@ function showBooked(booking) {
   done.innerHTML = `
     <div class="success-box checkout-step">
       <span class="check material-symbols-rounded" aria-hidden="true">event_available</span>
-      <h2 style="font-size:var(--fs-2xl);margin:0">You're booked, ${escapeHtml(booking.customerName.split(" ")[0])}!</h2>
-      <p class="muted" style="margin:0;max-width:40ch">We'll confirm by phone or email soon. Save this code to check or cancel your booking.</p>
+      <h2 style="font-size:var(--fs-2xl);margin:0">${t("You're booked, {name}!", { name: escapeHtml(booking.customerName.split(" ")[0]) })}</h2>
+      <p class="muted" style="margin:0;max-width:40ch">${t("We'll confirm by phone or email soon. Save this code to check or cancel your booking.")}</p>
       <span class="code">${escapeHtml(booking.code)}</span>
       ${ticket(booking)}
-      <button class="btn btn--tonal" type="button" data-book-another>Make another booking</button>
+      <button class="btn btn--tonal" type="button" data-book-another>${t("Make another booking")}</button>
     </div>`;
   document.querySelector('[data-booking-step="form"]').hidden = true;
   done.hidden = false;
@@ -120,18 +121,18 @@ function showBooked(booking) {
 
 function ticket(booking) {
   const statusPill = {
-    Pending: `<span class="pill pill--honey">Waiting for confirmation</span>`,
-    Confirmed: `<span class="pill pill--mint">Confirmed</span>`,
-    Cancelled: `<span class="pill pill--error">Cancelled</span>`,
+    Pending: `<span class="pill pill--honey">${t("Waiting for confirmation")}</span>`,
+    Confirmed: `<span class="pill pill--mint">${t("Confirmed")}</span>`,
+    Cancelled: `<span class="pill pill--error">${t("Cancelled")}</span>`,
   }[booking.status];
   return `
     <div class="booking-ticket" style="width:100%;text-align:left">
       <dl>
-        <dt>Name</dt><dd>${escapeHtml(booking.customerName)}</dd>
-        <dt>Date</dt><dd>${formatDate(booking.date)}</dd>
-        <dt>Time</dt><dd>${formatTime(booking.time)}</dd>
-        <dt>Guests</dt><dd>${booking.partySize}</dd>
-        <dt>Status</dt><dd>${statusPill}</dd>
+        <dt>${t("Name")}</dt><dd>${escapeHtml(booking.customerName)}</dd>
+        <dt>${t("Date")}</dt><dd>${formatDate(booking.date)}</dd>
+        <dt>${t("Time")}</dt><dd>${formatTime(booking.time)}</dd>
+        <dt>${t("Guests")}</dt><dd>${booking.partySize}</dd>
+        <dt>${t("Status")}</dt><dd>${statusPill}</dd>
       </dl>
     </div>`;
 }
@@ -152,7 +153,7 @@ async function lookup(code) {
     renderLookup(booking);
   } catch (error) {
     lookupResult.innerHTML = "";
-    if (error.status === 404) error.message = "No booking found with that code.";
+    if (error.status === 404) error.message = t("No booking found with that code.");
     showErrors(lookupForm, error);
   }
 }
@@ -163,15 +164,15 @@ function renderLookup(booking) {
     <div class="checkout-step">
       ${ticket(booking)}
       ${canCancel ? `<button class="btn btn--outlined btn--block" type="button" data-cancel style="margin-top:var(--space-3);--btn-fg:var(--c-error)">
-        <span class="material-symbols-rounded" aria-hidden="true">event_busy</span><span>Cancel this booking</span></button>` : ""}
+        <span class="material-symbols-rounded" aria-hidden="true">event_busy</span><span>${t("Cancel this booking")}</span></button>` : ""}
     </div>`;
 
   lookupResult.querySelector("[data-cancel]")?.addEventListener("click", async (event) => {
     const button = event.currentTarget; // currentTarget is null after the await below
     const ok = await confirmDialog({
-      title: "Cancel your booking?",
-      message: `Your table for ${booking.partySize} on ${formatDate(booking.date)} at ${formatTime(booking.time)} will be released.`,
-      confirmLabel: "Yes, cancel it",
+      title: t("Cancel your booking?"),
+      message: t("Your table for {count} on {date} at {time} will be released.", { count: booking.partySize, date: formatDate(booking.date), time: formatTime(booking.time) }),
+      confirmLabel: t("Yes, cancel it"),
       danger: true,
       icon: "event_busy",
     });
@@ -179,7 +180,7 @@ function renderLookup(booking) {
     await withLoading(button, async () => {
       try {
         renderLookup(await reservationsApi.cancelByCode(booking.code));
-        toast("Your booking was cancelled.", { icon: "event_busy" });
+        toast(t("Your booking was cancelled."), { icon: "event_busy" });
       } catch (error) {
         showErrors(lookupForm, error);
       }
