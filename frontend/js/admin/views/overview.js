@@ -1,0 +1,63 @@
+import { adminApi } from "../session.js";
+import { escapeHtml, formatMoney } from "../../core/format.js";
+
+export const overviewView = {
+  id: "overview",
+  label: "Overview",
+  icon: "space_dashboard",
+
+  async render(container) {
+    const stats = await adminApi.stats();
+    const cards = [
+      { label: "Orders today", value: stats.ordersToday, icon: "receipt_long", bg: "--c-honey-soft", fg: "--c-on-honey", link: "orders" },
+      { label: "Revenue today", value: formatMoney(stats.revenueToday), icon: "payments", bg: "--c-mint", fg: "--c-on-mint", link: "orders" },
+      { label: "Orders in progress", value: stats.activeOrders, icon: "coffee_maker", bg: "--c-lavender", fg: "--c-on-lavender", link: "orders" },
+      { label: "Bookings today", value: stats.reservationsToday, icon: "event_seat", bg: "--c-sky", fg: "--c-on-sky", link: "reservations" },
+      { label: "Bookings to confirm", value: stats.pendingReservations, icon: "pending_actions", bg: "--c-peach", fg: "--c-on-peach", link: "reservations" },
+      { label: "Reviews to approve", value: stats.pendingReviews, icon: "rate_review", bg: "--c-blush", fg: "--c-on-blush", link: "reviews" },
+      { label: "Unread messages", value: stats.unreadMessages, icon: "mark_email_unread", bg: "--c-butter", fg: "--c-on-honey", link: "messages" },
+      { label: "Sold out items", value: `${stats.soldOutItems} / ${stats.menuItems}`, icon: "remove_shopping_cart", bg: "--c-surface-high", fg: "--c-text", link: "menu" },
+    ];
+    const max = Math.max(1, ...stats.topItems.map((t) => t.quantity));
+
+    container.innerHTML = `
+      <div class="stat-grid">
+        ${cards
+          .map(
+            (c, i) => `
+          <a class="stat-card" href="#${c.link}" style="--i:${i};background:var(${c.bg});color:var(${c.fg});text-decoration:none">
+            <span class="material-symbols-rounded" aria-hidden="true">${c.icon}</span>
+            <strong>${c.value}</strong><span>${c.label}</span>
+          </a>`,
+          )
+          .join("")}
+      </div>
+      <div class="overview-grid">
+        <section class="card card--pad">
+          <h2 style="font-size:var(--fs-xl)">Best sellers</h2>
+          ${
+            stats.topItems.length
+              ? `<ol class="bar-list">${stats.topItems
+                  .map(
+                    (t) => `<li><div class="bar-list__row"><span>${escapeHtml(t.name)}</span><span>${t.quantity} sold</span></div>
+                    <div class="bar-list__track"><div class="bar-list__fill" style="width:${(t.quantity / max) * 100}%"></div></div></li>`,
+                  )
+                  .join("")}</ol>`
+              : `<p class="muted">No orders yet.</p>`
+          }
+        </section>
+        <section class="card card--pad">
+          <h2 style="font-size:var(--fs-xl)">Guest rating</h2>
+          <p style="display:flex;align-items:baseline;gap:8px;margin:0">
+            <strong style="font-family:var(--font-display);font-size:var(--fs-hero);line-height:1">${stats.averageRating.toFixed(1)}</strong>
+            <span class="muted">/ 5 from approved reviews</span>
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)">
+            <a class="btn btn--tonal btn--sm" href="#reviews">Moderate reviews</a>
+            <a class="btn btn--tonal btn--sm" href="#menu">Update the menu</a>
+            <a class="btn btn--tonal btn--sm" href="index.html" target="_blank">Open the website</a>
+          </div>
+        </section>
+      </div>`;
+  },
+};
