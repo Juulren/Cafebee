@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
         services.Configure<CafeOptions>(configuration.GetSection(CafeOptions.SectionName));
         services.Configure<AdminOptions>(configuration.GetSection(AdminOptions.SectionName));
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ICafeClock, CafeClock>();
 
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IMenuItemService, MenuItemService>();

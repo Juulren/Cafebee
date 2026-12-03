@@ -7,13 +7,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Cafebee.Api.Services;
 
 /// <summary>Read-only numbers for the admin dashboard.</summary>
-public class StatsService(CafebeeDbContext db, TimeProvider clock) : IStatsService
+public class StatsService(CafebeeDbContext db, ICafeClock clock) : IStatsService
 {
     public async Task<StatsDto> GetAsync(CancellationToken ct = default)
     {
-        var localNow = clock.GetLocalNow();
-        var today = DateOnly.FromDateTime(localNow.DateTime);
-        var startOfTodayUtc = new DateTimeOffset(localNow.Date, localNow.Offset).UtcDateTime;
+        var today = clock.Today;
+        var startOfTodayUtc = clock.StartOfTodayUtc;
 
         var todaysOrders = await db.Orders.AsNoTracking()
             .Where(o => o.CreatedAt >= startOfTodayUtc)
