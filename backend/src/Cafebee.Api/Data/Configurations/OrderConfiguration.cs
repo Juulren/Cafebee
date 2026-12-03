@@ -22,6 +22,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.Ignore(o => o.IsEditable);
         builder.HasIndex(o => o.Status);
+        builder.Property(o => o.TrackingCode).HasMaxLength(ReferenceCode.Length).IsRequired();
+        builder.HasIndex(o => o.TrackingCode).IsUnique();
     }
 }
 

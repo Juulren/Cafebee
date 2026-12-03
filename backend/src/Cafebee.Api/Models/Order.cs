@@ -18,6 +18,7 @@ public class Order : BaseEntity
         [OrderStatus.Cancelled] = []
     };
 
+    public string TrackingCode { get; private set; } = ReferenceCode.New();
     public string CustomerName { get; set; } = string.Empty;
     public string CustomerPhone { get; set; } = string.Empty;
     public OrderType Type { get; set; } = OrderType.TakeAway;

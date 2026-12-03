@@ -19,6 +19,18 @@ public class CafebeeDbContext(DbContextOptions<CafebeeDbContext> options) : DbCo
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CafebeeDbContext).Assembly);
     }
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // SQLite doesn't keep DateTime.Kind. Everything is saved in UTC, so mark it as UTC when read back
+        // (otherwise the JSON loses its "Z" and browsers show the wrong local time).
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
+    }
+
+    private sealed class UtcDateTimeConverter() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
+        v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(),
+        v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         StampTimestamps();
