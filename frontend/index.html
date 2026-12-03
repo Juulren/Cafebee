@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cafebee · Specialty coffee & bakery</title>
+  <meta name="description" content="Cafebee is a neighbourhood café with specialty coffee, fresh pastries and all-day breakfast. Order ahead or book a table.">
+  <meta name="theme-color" content="#fff8f1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&family=Nunito:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/home.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-header" data-layout="header"></header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="blob blob--honey" style="width:420px;height:420px;top:-120px;right:-60px"></div>
+      <div class="blob blob--blush" style="width:300px;height:300px;bottom:-80px;left:-100px;animation-delay:-4s"></div>
+      <div class="blob blob--lavender" style="width:240px;height:240px;top:30%;left:40%;animation-delay:-8s"></div>
+
+      <div class="container hero__grid">
+        <div>
+          <span class="eyebrow reveal"><span class="open-dot" data-open-dot></span><span data-open-label>Open today</span></span>
+          <h1 class="reveal">Good coffee, <em>sweet</em> as honey.</h1>
+          <p class="lead reveal">Specialty coffee roasted with care, pastries baked every morning and a cozy corner in Roma Norte. Order ahead and skip the line, or book a table for brunch.</p>
+          <div class="hero__actions reveal">
+            <a class="btn btn--primary btn--lg" href="menu.html">
+              <span class="material-symbols-rounded" aria-hidden="true">restaurant_menu</span><span>See the menu</span>
+            </a>
+            <a class="btn btn--outlined btn--lg" href="reservations.html">
+              <span class="material-symbols-rounded" aria-hidden="true">event_seat</span><span>Book a table</span>
+            </a>
+          </div>
+          <ul class="hero__facts" data-reveal-stagger>
+            <li><span class="material-symbols-rounded" style="background:var(--c-mint);color:var(--c-on-mint)" aria-hidden="true">eco</span>Ethically sourced</li>
+            <li><span class="material-symbols-rounded" style="background:var(--c-peach);color:var(--c-on-peach)" aria-hidden="true">bakery_dining</span>Baked daily</li>
+            <li><span class="material-symbols-rounded" style="background:var(--c-sky);color:var(--c-on-sky)" aria-hidden="true">wifi</span>Free Wi-Fi</li>
+          </ul>
+        </div>
+
+        <div class="hero__visual">
+          <div class="bee-flight" data-bee></div>
+          <div class="hero__photo">
+            <img data-photo="hero" alt="Three lattes with latte art on a wooden table" width="800" height="800" fetchpriority="high">
+          </div>
+          <div class="float-card float-card--rating">
+            <span class="material-symbols-rounded icon-filled" style="background:var(--c-honey-soft);color:var(--c-honey-strong)" aria-hidden="true">star</span>
+            <div><strong data-rating-value>4.8 / 5</strong><span class="muted" data-rating-count>from our guests</span></div>
+          </div>
+          <div class="float-card float-card--weather" data-weather-chip hidden>
+            <span class="material-symbols-rounded" style="background:var(--c-sky);color:var(--c-on-sky)" data-weather-icon aria-hidden="true">sunny</span>
+            <div><strong data-weather-temp>--°</strong><span class="muted" data-weather-label>Mexico City</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured -->
+    <section class="section section--tinted" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <span class="eyebrow reveal">Customer favourites</span>
+            <h2 id="featured-title" class="reveal">What everyone's ordering</h2>
+            <p class="lead reveal" style="margin:0">Our most-loved drinks and treats. Tap a card to see the details, or add it straight to your order.</p>
+          </div>
+          <a class="btn btn--tonal reveal" href="menu.html">Full menu <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <div class="grid grid--cards" data-featured aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Why -->
+    <section class="section" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <span class="eyebrow reveal">Why Cafebee</span>
+          <h2 id="why-title" class="reveal">Small café, big care</h2>
+        </div>
+        <div class="feature-grid" data-reveal-stagger>
+          <article class="feature feature--honey">
+            <span class="material-symbols-rounded" aria-hidden="true">coffee_maker</span>
+            <h3>Specialty beans</h3>
+            <p>Our house blend comes from small farms in Colombia and Brazil, roasted every week.</p>
+          </article>
+          <article class="feature feature--mint">
+            <span class="material-symbols-rounded" aria-hidden="true">bakery_dining</span>
+            <h3>Baked this morning</h3>
+            <p>Croissants, cookies and cakes come out of our oven at 7 am. Yesterday's go to a local shelter.</p>
+          </article>
+          <article class="feature feature--lavender">
+            <span class="material-symbols-rounded" aria-hidden="true">bolt</span>
+            <h3>Order ahead</h3>
+            <p>Order online, get a tracking code, and pick it up when it's ready. No waiting in line.</p>
+          </article>
+          <article class="feature feature--blush">
+            <span class="material-symbols-rounded" aria-hidden="true">chair</span>
+            <h3>Stay a while</h3>
+            <p>Comfy seats, plenty of plugs, fast Wi-Fi and a sunny window bar for people-watching.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story -->
+    <section class="section section--tinted" aria-labelledby="story-title">
+      <div class="container grid--2 grid">
+        <div class="collage reveal">
+          <img data-photo="interior" alt="Cafebee's interior with plants and wooden tables" loading="lazy">
+          <img data-photo="window" alt="A table by the window with a coffee press" loading="lazy">
+          <img data-photo="bakery" alt="Freshly baked bread and pastries on display" loading="lazy">
+          <div class="collage__badge"><div>since<span>2019</span></div></div>
+        </div>
+        <div>
+          <span class="eyebrow reveal">Our story</span>
+          <h2 id="story-title" class="reveal">From a coffee cart to your favourite corner</h2>
+          <p class="reveal">Cafebee started as a tiny cart outside the park, with one espresso machine and a jar of local honey. Our neighbours kept coming back, so in 2019 we opened our doors on Álvaro Obregón.</p>
+          <p class="reveal">Today we're a team of twelve baristas and bakers, but the idea is the same: really good coffee, made by people who know your name.</p>
+          <div class="stats-row" data-reveal-stagger>
+            <div class="stat"><strong data-count="30">0</strong><span>Items on the menu</span></div>
+            <div class="stat"><strong data-count="850" data-suffix="+">0</strong><span>Cups a day</span></div>
+            <div class="stat"><strong data-count="4.8" data-decimals="1" data-rating-counter>0</strong><span>Average rating</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="section" aria-labelledby="reviews-title">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <span class="eyebrow reveal">Kind words</span>
+            <h2 id="reviews-title" class="reveal">What our guests say</h2>
+            <div class="rating-summary reveal" data-summary></div>
+          </div>
+          <div class="carousel-controls reveal">
+            <button class="icon-btn icon-btn--tonal" type="button" data-scroll="-1" aria-label="Previous reviews"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button>
+            <button class="icon-btn icon-btn--tonal" type="button" data-scroll="1" aria-label="Next reviews"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+            <a class="btn btn--outlined" href="contact.html#review">Write a review</a>
+          </div>
+        </div>
+        <div class="reviews" data-reviews tabindex="0" aria-label="Reviews"></div>
+      </div>
+    </section>
+
+    <!-- Visit -->
+    <section class="section section--tinted" id="visit" aria-labelledby="visit-title">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow reveal">Come say hi</span>
+          <h2 id="visit-title" class="reveal">Visit us</h2>
+          <p class="lead reveal" data-address></p>
+        </div>
+        <div class="visit-grid">
+          <div class="card card--pad reveal">
+            <h3>Opening hours</h3>
+            <ul class="hours-list" data-hours></ul>
+            <div class="weather" data-weather aria-live="polite">
+              <span class="material-symbols-rounded weather__icon" aria-hidden="true">partly_cloudy_day</span>
+              <div>Checking today's weather…</div>
+            </div>
+          </div>
+          <div class="map reveal" data-map></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section section--tight">
+      <div class="container">
+        <div class="cta reveal">
+          <div>
+            <h2>Brunch this weekend?</h2>
+            <p class="muted">Tables fill up fast on Saturdays and Sundays. Book yours in under a minute.</p>
+          </div>
+          <a class="btn btn--primary btn--lg" href="reservations.html">
+            <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span><span>Reserve a table</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" data-layout="footer"></footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu · Cafebee</title>
+  <meta name="description" content="Coffee, tea, cold drinks, all-day breakfast, fresh bakery and desserts. Order ahead from Cafebee's menu.">
+  <meta name="theme-color" content="#fff8f1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&family=Nunito:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/pages/menu.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-header" data-layout="header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="blob blob--honey" style="width:380px;height:380px;top:-160px;right:-80px"></div>
+      <div class="blob blob--mint" style="width:260px;height:260px;top:-40px;left:-120px;animation-delay:-5s"></div>
+      <div class="container">
+        <span class="eyebrow reveal">Order ahead · Pick up in minutes</span>
+        <h1 class="reveal">Our menu</h1>
+        <p class="lead reveal" style="margin:0">Everything is made to order. Tap an item for details, add it to your order, and pay at the counter when you pick it up.</p>
+      </div>
+    </section>
+
+    <div class="menu-toolbar">
+      <div class="container">
+        <div class="menu-toolbar__row">
+          <label class="search">
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <span class="visually-hidden">Search the menu</span>
+            <input type="search" placeholder="Search lattes, cakes, matcha…" data-search autocomplete="off">
+          </label>
+          <label class="switch"><input type="checkbox" data-vegan> Vegan only</label>
+        </div>
+        <div class="chip-row" role="toolbar" aria-label="Categories" data-chips style="margin-top:var(--space-3)"></div>
+      </div>
+    </div>
+
+    <section class="container" style="padding-bottom:var(--space-9)">
+      <p class="visually-hidden" aria-live="polite" data-results-status></p>
+      <div class="menu-grid" data-menu></div>
+    </section>
+  </main>
+
+  <footer class="app-footer" data-layout="footer"></footer>
+</body>
+</html>

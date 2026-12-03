@@ -17,6 +17,9 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
 
+// Serves the JavaScript frontend (../../../frontend), so one `dotnet run` starts the whole site.
+app.UseCafebeeFrontend();
+
 // API documentation: /openapi/v1.json and the interactive reference at /docs
 app.MapOpenApi();
 app.MapScalarApiReference("/docs", options => options
