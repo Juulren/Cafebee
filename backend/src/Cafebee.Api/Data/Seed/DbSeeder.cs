@@ -76,6 +76,14 @@ public static class DbSeeder
             Item(categoriesByName[a.Category], a.Name, a.Price, a.PhotoId, a.Calories, a.Description,
                  featured: a.Featured, vegan: a.Vegan)));
 
+        // Translations (issue #25).
+        foreach (var category in new[] { coffee, tea, cold, breakfast, bakery, desserts })
+            if (MenuTranslations.Categories.TryGetValue(category.Name, out var categoryText))
+                category.Translations = new(categoryText);
+        foreach (var item in db.MenuItems.Local)
+            if (MenuTranslations.Items.TryGetValue(item.Name, out var itemText))
+                item.Translations = new(itemText);
+
         // Starting stock (issue #19). Items marked unavailable start with none.
         foreach (var item in db.MenuItems.Local)
             item.Stock = item.IsAvailable ? InitialStock.For(item.Category!.Name, item.Name) : 0;

@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.DTOs;
 using Cafebee.Api.Exceptions;
 using Cafebee.Api.Mappings;
@@ -51,7 +52,7 @@ public class MenuItemService(
     {
         var item = await menuItems.GetByIdAsync(id, ct) ?? throw new NotFoundException("Menu item", id);
         if (await menuItems.IsUsedInOrdersAsync(id, ct))
-            throw new ConflictException($"'{item.Name}' appears in past orders, so it can't be deleted. Mark it as unavailable instead.");
+            throw new ConflictException(Messages.Get("'{0}' appears in past orders, so it can't be deleted. Mark it as unavailable instead.", item.Name));
 
         menuItems.Remove(item);
         await menuItems.SaveChangesAsync(ct);
@@ -64,7 +65,7 @@ public class MenuItemService(
     public async Task<MenuItemDto> RestockAsync(int id, int stock, CancellationToken ct = default)
     {
         if (stock < 0)
-            throw new BusinessRuleException("Stock can't be negative.");
+            throw new BusinessRuleException(Messages.Get("Stock can't be negative."));
 
         var item = await menuItems.GetByIdAsync(id, ct) ?? throw new NotFoundException("Menu item", id);
         item.Stock = stock;
@@ -78,6 +79,6 @@ public class MenuItemService(
     private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken ct)
     {
         if (!await categories.ExistsAsync(categoryId, ct))
-            throw new BusinessRuleException($"Category {categoryId} does not exist.");
+            throw new BusinessRuleException(Messages.Get("Category {0} does not exist.", categoryId));
     }
 }

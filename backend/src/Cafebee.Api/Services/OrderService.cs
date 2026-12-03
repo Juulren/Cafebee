@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.DTOs;
 using Cafebee.Api.Exceptions;
 using Cafebee.Api.Mappings;
@@ -21,17 +22,18 @@ public class OrderService(
     public async Task<IReadOnlyList<OrderDto>> GetAllAsync(OrderStatus? status, CancellationToken ct = default)
     {
         var list = await orders.GetAllWithItemsAsync(status, ct);
-        return list.Select(o => o.ToDto()).ToList();
+        var names = await ItemNamesAsync(list, ct);
+        return list.Select(o => o.ToDto(names)).ToList();
     }
 
     public async Task<OrderDto> GetByIdAsync(int id, CancellationToken ct = default) =>
-        (await FindAsync(id, ct)).ToDto();
+        await ToDtoAsync(await FindAsync(id, ct), ct);
 
     public async Task<OrderTrackingDto> TrackAsync(string trackingCode, CancellationToken ct = default)
     {
         var order = await orders.GetByTrackingCodeAsync(trackingCode.Trim(), ct)
                     ?? throw new NotFoundException("Order", trackingCode);
-        return order.ToTrackingDto();
+        return order.ToTrackingDto(await ItemNamesAsync([order], ct));
     }
 
     public async Task<OrderDto> CreateAsync(OrderRequest request, CancellationToken ct = default)
@@ -49,14 +51,14 @@ public class OrderService(
         }, ct);
 
         await AnnounceStockAsync(order.Items.Select(i => i.MenuItemId), ct);
-        return order.ToDto();
+        return await ToDtoAsync(order, ct);
     }
 
     public async Task<OrderDto> UpdateAsync(int id, OrderRequest request, CancellationToken ct = default)
     {
         var order = await FindAsync(id, ct);
         if (!order.IsEditable)
-            throw new BusinessRuleException($"Only pending orders can be edited. This order is {order.Status}.");
+            throw new BusinessRuleException(Messages.Get("Only pending orders can be edited. This order is {0}.", Messages.Status(order.Status)));
 
         var touched = order.Items.Select(i => i.MenuItemId).ToList();
 
@@ -73,7 +75,7 @@ public class OrderService(
         }, ct);
 
         await AnnounceStockAsync(touched.Concat(order.Items.Select(i => i.MenuItemId)), ct);
-        return order.ToDto();
+        return await ToDtoAsync(order, ct);
     }
 
     public async Task<OrderDto> ChangeStatusAsync(int id, OrderStatus status, CancellationToken ct = default)
@@ -90,7 +92,7 @@ public class OrderService(
         }, ct);
 
         if (cancelling) await AnnounceStockAsync(order.Items.Select(i => i.MenuItemId), ct);
-        return order.ToDto();
+        return await ToDtoAsync(order, ct);
     }
 
     public async Task DeleteAsync(int id, CancellationToken ct = default)
@@ -113,7 +115,7 @@ public class OrderService(
         foreach (var line in lineList)
         {
             if (!menu.TryGetValue(line.MenuItemId, out var menuItem))
-                throw new BusinessRuleException($"Menu item {line.MenuItemId} does not exist.");
+                throw new BusinessRuleException(Messages.Get("Menu item {0} does not exist.", line.MenuItemId));
             order.AddItem(menuItem, line.Quantity);
         }
     }
@@ -138,6 +140,22 @@ public class OrderService(
     {
         foreach (var line in order.Items)
             await menuItems.ReturnStockAsync(line.MenuItemId, line.Quantity, ct);
+    }
+
+    private async Task<OrderDto> ToDtoAsync(Order order, CancellationToken ct) =>
+        order.ToDto(await ItemNamesAsync([order], ct));
+
+    /// <summary>
+    /// Order lines keep the English name they were ordered with; this shows them in the
+    /// request's language when the item still exists on the menu.
+    /// </summary>
+    private async Task<Func<OrderItem, string>?> ItemNamesAsync(IEnumerable<Order> list, CancellationToken ct)
+    {
+        if (Language.Current == Language.Default) return null;
+        var ids = list.SelectMany(o => o.Items).Select(i => i.MenuItemId).Distinct().ToList();
+        if (ids.Count == 0) return null;
+        var names = (await menuItems.GetByIdsAsync(ids, ct)).ToDictionary(m => m.Id, m => m.LocalizedName());
+        return line => names.TryGetValue(line.MenuItemId, out var name) ? name : line.MenuItemName;
     }
 
     private async Task AnnounceStockAsync(IEnumerable<int> menuItemIds, CancellationToken ct) =>

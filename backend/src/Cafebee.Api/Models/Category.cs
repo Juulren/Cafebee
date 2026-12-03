@@ -10,5 +10,8 @@ public class Category : BaseEntity
 
     public int SortOrder { get; set; }
 
+    /// <summary>Name and description in other languages, keyed by language code.</summary>
+    public Dictionary<string, LocalizedText> Translations { get; set; } = new();
+
     public ICollection<MenuItem> MenuItems { get; set; } = new List<MenuItem>();
 }

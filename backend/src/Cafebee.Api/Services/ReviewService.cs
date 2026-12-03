@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.DTOs;
 using Cafebee.Api.Exceptions;
 using Cafebee.Api.Mappings;
@@ -62,7 +63,7 @@ public class ReviewService(IReviewRepository reviews) : IReviewService
     private static void EnsureValidRating(int rating)
     {
         if (rating is < 1 or > 5)
-            throw new BusinessRuleException("Rating must be between 1 and 5 stars.");
+            throw new BusinessRuleException(Messages.Get("Rating must be between 1 and 5 stars."));
     }
 
     private async Task<Review> FindAsync(int id, CancellationToken ct) =>

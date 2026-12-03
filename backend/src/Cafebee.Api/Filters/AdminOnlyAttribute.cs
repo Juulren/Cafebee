@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using System.Security.Cryptography;
 using System.Text;
 using Cafebee.Api.Options;
@@ -25,8 +26,8 @@ public class AdminKeyFilter(IOptions<AdminOptions> options) : IAuthorizationFilt
             context.Result = new ObjectResult(new ProblemDetails
             {
                 Status = StatusCodes.Status401Unauthorized,
-                Title = "Unauthorized",
-                Detail = $"This action is for staff only. Send a valid {AdminOptions.HeaderName} header."
+                Title = Messages.Get("Unauthorized"),
+                Detail = Messages.Get("This action is for staff only. Send a valid {0} header.", AdminOptions.HeaderName)
             })
             { StatusCode = StatusCodes.Status401Unauthorized };
         }

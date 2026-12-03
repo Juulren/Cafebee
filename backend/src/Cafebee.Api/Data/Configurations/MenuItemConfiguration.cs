@@ -16,6 +16,7 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
         builder.Property(m => m.Price).HasConversion<double>();
 
         builder.HasIndex(m => m.CategoryId);
+        builder.Property(m => m.Translations).StoredAsJson();
 
         // Stock can never go negative, even if two orders race for the last unit.
         builder.ToTable(t => t.HasCheckConstraint("CK_MenuItem_Stock", "\"Stock\" >= 0"));

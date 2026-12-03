@@ -1,4 +1,5 @@
 using Cafebee.Api.DTOs;
+using Cafebee.Api.Localization;
 using Cafebee.Api.Models;
 
 namespace Cafebee.Api.Mappings;
@@ -6,8 +7,12 @@ namespace Cafebee.Api.Mappings;
 /// <summary>Converts entities to the DTOs the API returns, and requests to entities.</summary>
 public static class MappingExtensions
 {
-    public static CategoryDto ToDto(this Category c, int itemCount = 0) =>
-        new(c.Id, c.Name, c.Description, c.Icon, c.SortOrder, itemCount);
+    public static CategoryDto ToDto(this Category c, int itemCount = 0)
+    {
+        var text = c.Localized();
+        return new(c.Id, text.Name, text.Description, c.Icon, c.SortOrder, itemCount,
+            ContentLocalization.AllLanguages(c.Translations, c.Name, c.Description));
+    }
 
     public static void Apply(this Category c, CategoryRequest r)
     {
@@ -15,11 +20,16 @@ public static class MappingExtensions
         c.Description = r.Description.Trim();
         c.Icon = string.IsNullOrWhiteSpace(r.Icon) ? "restaurant" : r.Icon.Trim();
         c.SortOrder = r.SortOrder;
+        if (r.Translations is not null) c.Translations = ContentLocalization.Clean(r.Translations);
     }
 
-    public static MenuItemDto ToDto(this MenuItem m) =>
-        new(m.Id, m.Name, m.Description, m.Price, m.ImageUrl, m.Calories, m.IsAvailable, m.Stock,
-            m.IsFeatured, m.IsVegan, m.CategoryId, m.Category?.Name ?? string.Empty);
+    public static MenuItemDto ToDto(this MenuItem m)
+    {
+        var text = m.Localized();
+        return new(m.Id, text.Name, text.Description, m.Price, m.ImageUrl, m.Calories, m.IsAvailable, m.Stock,
+            m.IsFeatured, m.IsVegan, m.CategoryId, m.Category?.Localized().Name ?? string.Empty,
+            ContentLocalization.AllLanguages(m.Translations, m.Name, m.Description));
+    }
 
     public static void Apply(this MenuItem m, MenuItemRequest r)
     {
@@ -34,18 +44,20 @@ public static class MappingExtensions
         m.IsFeatured = r.IsFeatured;
         m.IsVegan = r.IsVegan;
         m.CategoryId = r.CategoryId;
+        if (r.Translations is not null) m.Translations = ContentLocalization.Clean(r.Translations);
     }
 
-    public static OrderItemDto ToDto(this OrderItem i) =>
-        new(i.MenuItemId, i.MenuItemName, i.UnitPrice, i.Quantity, i.Subtotal);
+    /// <summary>itemName gives the line's name in the request's language (defaults to the name saved with the order).</summary>
+    public static OrderItemDto ToDto(this OrderItem i, Func<OrderItem, string>? itemName = null) =>
+        new(i.MenuItemId, itemName?.Invoke(i) ?? i.MenuItemName, i.UnitPrice, i.Quantity, i.Subtotal);
 
-    public static OrderDto ToDto(this Order o) =>
+    public static OrderDto ToDto(this Order o, Func<OrderItem, string>? itemName = null) =>
         new(o.Id, o.TrackingCode, o.CustomerName, o.CustomerPhone, o.Type, o.TableNumber, o.Notes,
-            o.Status, o.Total, o.CreatedAt, o.Items.Select(ToDto).ToList());
+            o.Status, o.Total, o.CreatedAt, o.Items.Select(i => i.ToDto(itemName)).ToList());
 
-    public static OrderTrackingDto ToTrackingDto(this Order o) =>
+    public static OrderTrackingDto ToTrackingDto(this Order o, Func<OrderItem, string>? itemName = null) =>
         new(o.TrackingCode, o.CustomerName.Split(' ', 2)[0], o.Type, o.Status, o.Total, o.CreatedAt,
-            o.Items.Select(ToDto).ToList());
+            o.Items.Select(i => i.ToDto(itemName)).ToList());
 
     public static void ApplyCustomer(this Order o, OrderRequest r)
     {

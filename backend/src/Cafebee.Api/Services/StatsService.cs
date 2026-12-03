@@ -1,3 +1,4 @@
+using Cafebee.Api.Localization;
 using Cafebee.Api.Data;
 using Cafebee.Api.DTOs;
 using Cafebee.Api.Models.Enums;
@@ -23,18 +24,26 @@ public class StatsService(CafebeeDbContext db, ICafeClock clock) : IStatsService
             o.Status == OrderStatus.Pending || o.Status == OrderStatus.Preparing || o.Status == OrderStatus.Ready, ct);
 
         var topRows = await db.OrderItems.AsNoTracking()
-            .GroupBy(i => i.MenuItemName)
-            .Select(g => new { Name = g.Key, Quantity = g.Sum(i => i.Quantity) })
+            .GroupBy(i => new { i.MenuItemId, i.MenuItemName })
+            .Select(g => new { g.Key.MenuItemId, Name = g.Key.MenuItemName, Quantity = g.Sum(i => i.Quantity) })
             .OrderByDescending(t => t.Quantity)
             .Take(5)
             .ToListAsync(ct);
-        var topItems = topRows.Select(t => new TopItemDto(t.Name, t.Quantity)).ToList();
 
-        var lowStock = await db.MenuItems.AsNoTracking()
-            .Where(m => m.Stock <= 5)
-            .OrderBy(m => m.Stock).ThenBy(m => m.Name)
-            .Select(m => new LowStockItemDto(m.Id, m.Name, m.Stock))
-            .ToListAsync(ct);
+        // Names in the staff member's language (falls back to the name saved with the order).
+        var topIds = topRows.Select(t => t.MenuItemId).ToList();
+        var menuNames = (await db.MenuItems.AsNoTracking().Where(m => topIds.Contains(m.Id)).ToListAsync(ct))
+            .ToDictionary(m => m.Id, m => m.LocalizedName());
+        var topItems = topRows
+            .Select(t => new TopItemDto(menuNames.GetValueOrDefault(t.MenuItemId, t.Name), t.Quantity))
+            .ToList();
+
+        var lowStock = (await db.MenuItems.AsNoTracking()
+                .Where(m => m.Stock <= 5)
+                .OrderBy(m => m.Stock).ThenBy(m => m.Name)
+                .ToListAsync(ct))
+            .Select(m => new LowStockItemDto(m.Id, m.LocalizedName(), m.Stock))
+            .ToList();
 
         var ratings = await db.Reviews.Where(r => r.IsApproved).Select(r => r.Rating).ToListAsync(ct);
 

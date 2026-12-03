@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Cafebee.Api.Models;
 
 namespace Cafebee.Api.DTOs;
 
@@ -14,7 +15,8 @@ public record MenuItemDto(
     bool IsFeatured,
     bool IsVegan,
     int CategoryId,
-    string CategoryName);
+    string CategoryName,
+    IReadOnlyDictionary<string, LocalizedText> Translations);
 
 public record MenuItemRequest
 {
@@ -43,6 +45,9 @@ public record MenuItemRequest
 
     [Range(1, int.MaxValue, ErrorMessage = "Choose a category.")]
     public int CategoryId { get; init; }
+
+    /// <summary>Optional: { "es": { "name": "…", "description": "…" }, … }. Null keeps the current ones.</summary>
+    public Dictionary<string, LocalizedText>? Translations { get; init; }
 }
 
 public record StockLevelDto(int Id, int Stock, bool IsAvailable);
